@@ -1,0 +1,139 @@
+* Tweaker 40 Wave 3 Reference Netlist: Full Preamp (V1A -> V1B -> AC Tone Stack -> Master -> PRE2 Active EQ)
+* Sheet: TWEAKER40-PRE (PRE1 PCB + PRE2 PCB)
+* Supply operating-point parameters: B_PLUS_MAIN = 325.0 V, VCC_36V = 36.0 V, VREF_18V = 18.0 V
+* Nominal audit state:
+*   - RL3 = HOT (R24=150k open, C30=0.68u grounded via 1m)
+*   - RL2 = HOT (functional 3L-3R bridge, R20=4.7Meg grounded via 1m, R27=220k open)
+*   - SW6 = AC (center open: C10+C5 series, 89k slope R10+R2)
+*   - Tone stack mid-settings: VR5 Treble 50% (125k/125k), VR3 Bass ~50% log (150k), VR4 Middle 50% (12.5k)
+*   - Master VR7 = 50% log (850k/150k), PRE1 RL1 functional bridge to CH1
+*   - PRE2 RL1 = MID_CUT_ACTIVE (IC1A/IC1B NE5532N active EQ engaged)
+
+.subckt TRIODE_12AX7_KOREN P G K PARAMS: MU=100.0 EX=1.4 KG1=1060.0 KP=600.0 KVB=300.0 RGI=2000.0 VG0=0.2 GMIN=1e-12
+.func softplus(u) { (u > 40) ? u : ln(1 + exp(max(-60, min(40, u)))) }
+.func uval(vpk, vgk) { KP * (1.0/MU + vgk / sqrt(KVB + vpk*vpk)) }
+.func e1val(vpk, vgk) { (vpk / KP) * softplus(uval(vpk, vgk)) }
+.func e1pos(vpk, vgk) { 0.5 * (e1val(vpk, vgk) + sqrt(e1val(vpk, vgk)*e1val(vpk, vgk) + 1e-14)) }
+.func vgpos(vgk) { 0.5 * ((vgk - VG0) + sqrt((vgk - VG0)*(vgk - VG0) + 1e-12)) }
+Bp P K I = (2.0 / KG1) * pwr(e1pos(V(P,K), V(G,K)), EX) + GMIN * V(P,K)
+Bg G K I = (1.0 / RGI) * pwr(vgpos(V(G,K)), 1.5) + GMIN * V(G,K)
+.ends TRIODE_12AX7_KOREN
+
+.subckt OPAMP_NE5532 INP INN OUT REF
+B_OUT OUT REF I = (V(OUT,REF) - 16.0*tanh((1e5/16.0)*V(INP,INN))) / 50.0 + 1e-12*V(OUT,REF)
+R_IN INP INN 1e12
+.ends OPAMP_NE5532
+
+* Supplies & decoupling
+V_BPLUS bplus_main 0 DC 325.0
+R43_PRE1 bplus_main bplus_v1 4.7k
+C44_PRE1 bplus_v1 0 10u
+V_VCC36 vcc_36v 0 DC 36.0
+C10_PRE2 vcc_36v 0 0.1u
+V_VREF18 vref_18v 0 DC 18.0
+C12_PRE2 vref_18v 0 10u
+
+* V1A stage (HOT)
+Vin in_src 0 DC 0 AC 1 SIN(0 0.05 1k)
+R25_PRE1 in_src v1a_grid_mid 10k
+R24_PRE1 v1a_grid_mid rl3_3l 150k
+R_RL3_3L2L rl3_3l 0 1T
+R31_PRE1 v1a_grid_mid v1a_grid 10k
+R45_PRE1 bplus_v1 v1a_plate 100k
+C47_PRE1 bplus_v1 v1a_plate 470p
+R38_PRE1 v1a_cathode 0 2.7k
+C30_PRE1 v1a_cathode v1a_cathode_bypass 0.68u
+R18_PRE1 v1a_cathode_bypass 0 56k
+R_RL3_3R2R v1a_cathode_bypass 0 1m
+XV1A v1a_plate v1a_grid v1a_cathode TRIODE_12AX7_KOREN
+
+* V1A -> V1B coupling & RL2 (HOT)
+C45_PRE1 v1a_plate v1a_to_v1b 0.022u
+R33_PRE1 v1a_to_v1b v1b_grid 470k
+R26_PRE1 v1b_grid 0 470k
+C23_PRE1 v1b_grid 0 470p
+R27_PRE1 v1b_grid rl2_2r 220k
+R_RL2_3R2R rl2_2r 0 1T
+R20_PRE1 v1b_grid rl2_4r 4.7Meg
+R_RL2_3R4R rl2_4r 0 1m
+
+* V1B stage
+R40_PRE1 bplus_v1 v1b_plate 100k
+C40_PRE1 bplus_v1 v1b_plate 470p
+R28_PRE1 v1b_cathode 0 1.5k
+C28_PRE1 v1b_cathode 0 10u
+XV1B v1b_plate v1b_grid v1b_cathode TRIODE_12AX7_KOREN
+C34_PRE1 v1b_plate ts_in 0.1u
+R29_PRE1 ts_in 0 4.7Meg
+
+* USA/AC/BRIT Tone Stack (SW6 = AC: all contacts open)
+R10_PRE1 ts_in ts_slope_mid 56k
+R2_PRE1 ts_slope_mid ts_low_node 33k
+C10_PRE1 ts_in ts_treble_mid 470p
+C5_PRE1 ts_treble_mid ts_treble_out 180p
+C11_PRE1 ts_treble_mid ts_c11_top 560p
+R9_PRE1 ts_c11_top ts_treble_out 10Meg
+R_SW6_1L2L ts_treble_mid ts_treble_out 1T
+R_SW6_1R2R ts_slope_mid ts_in 1T
+R_SW6_3L2L ts_c11_top ts_treble_out 1T
+R_TS_GMIN ts_treble_mid 0 1T
+C3_PRE1 ts_low_node ts_bass_top 0.022u
+C4_PRE1 ts_low_node ts_mid_top 0.018u
+R_VR5_TOP ts_treble_out ts_out 125k
+R_VR5_BOT ts_out ts_bass_top 125k
+R_VR3_RHEO ts_bass_top ts_mid_top 150k
+R_VR4_RHEO ts_mid_top 0 12.5k
+
+* Master Volume (VR7 50% log) & PRE1 RL1 functional bridge
+R_VR7_TOP ts_out ch1_master_wiper 850k
+R_VR7_BOT ch1_master_wiper 0 150k
+R_PRE1_RL1 ch1_master_wiper pre1_master_out 1m
+R3_PRE1 pre1_master_out 0 1Meg
+
+* PRE2 PCB active Mid-Cut EQ (RL1 = MID_CUT_ACTIVE)
+R_PRE2_RL1_4R3R pre1_master_out pre2_eq_in 1m
+R18_PRE2 pre2_eq_in pre2_r18_c9 10k
+C9_PRE2 pre2_ic1a_bias pre2_r18_c9 10u
+R21_PRE2 pre2_ic1a_bias vref_18v 470k
+R20_PRE2 pre2_ic1a_bias pre2_ic1a_inp 10k
+XIC1A pre2_ic1a_inp pre2_ic1a_out pre2_ic1a_out vref_18v OPAMP_NE5532
+R19_PRE2 pre2_ic1a_out pre2_r19_c8 100
+C8_PRE2 pre2_r19_c8 pre2_notch_in 10u
+R17_PRE2 pre2_notch_in 0 220k
+R12_PRE2 pre2_notch_in pre2_notch_mid 220k
+R10_PRE2 pre2_notch_mid pre2_notch_out 220k
+C6_PRE2 pre2_notch_in pre2_notch_out 250p
+C5_PRE2 pre2_notch_mid pre2_c5_r15 0.0047u
+R15_PRE2 pre2_c5_r15 0 100k
+R9_PRE2 pre2_notch_out 0 1Meg
+C4_PRE2 pre2_ic1b_bias pre2_notch_out 10u
+R16_PRE2 pre2_ic1b_bias vref_18v 470k
+R13_PRE2 pre2_ic1b_bias pre2_ic1b_inp 10k
+XIC1B pre2_ic1b_inp pre2_ic1b_inn pre2_ic1b_out vref_18v OPAMP_NE5532
+R11_PRE2 pre2_ic1b_inn pre2_ic1b_out 47k
+C3_PRE2 pre2_ic1b_inn pre2_ic1b_out 22p
+R7_PRE2 pre2_ic1b_inn pre2_r7_c1 10k
+C1_PRE2 pre2_r7_c1 0 10u
+R8_PRE2 pre2_ic1b_out pre2_r8_c2 4.7k
+C2_PRE2 pre2_r8_c2 pre2_eq_out 10u
+C7_PRE2 pre2_eq_out 0 0.027u
+R14_PRE2 pre2_eq_out 0 10k
+R_PRE2_RL1_4L3L pre2_eq_out pre2_out 1m
+
+.control
+set noaskquit
+op
+print v(bplus_v1) v(v1a_plate) v(v1a_cathode) v(v1b_plate) v(v1b_cathode) v(pre2_ic1a_out) v(pre2_ic1b_out) v(pre2_out)
+ac dec 20 20 20k
+meas ac gain_80hz find vdb(pre2_out) at=80
+meas ac gain_250hz find vdb(pre2_out) at=250
+meas ac gain_500hz find vdb(pre2_out) at=500
+meas ac gain_1khz find vdb(pre2_out) at=1000
+meas ac gain_4khz find vdb(pre2_out) at=4000
+meas ac gain_10khz find vdb(pre2_out) at=10000
+tran 20u 6m
+meas tran vout_max max v(pre2_out) from=3m to=6m
+meas tran vout_min min v(pre2_out) from=3m to=6m
+quit
+.endc
+.end

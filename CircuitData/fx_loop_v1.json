@@ -1,0 +1,918 @@
+{
+  "schema_version": "1.0.0",
+  "circuit_name": "Egnater Tweaker 40 - Effects Loop (TWEAKER40-POWER V-3 / U2A / U2B / U3 / RL1 / SW1)",
+  "scope": "Complete Wave 5 Effects Loop transcription from TWEAKER40-POWER (2/2, 2011.05.20, POWER PCB grids C1-D4): CN5 input, U3 (H1F1/H11F1) opto-mute & R24, C36, V-3 12AX7 send cathode follower (V3A: R28, C25, R40, R66, R60, C26) and return anode-follower recovery stage (V3B: C35, R54, R57, C45, R36, C30, R47, C32, R51), RL1 loop bypass relay (D2, C21), SW1 Instrument/Line switch & send attenuator (R29, R23, R18, R11), U2A NE5532N send buffer (C8, R1, R6, R4, C1, R17, J2 SEND, R8, C5, C3), and U2B NE5532N return buffer (J1 RETURN, C16, R19, R20, C15, R9, C6, R13, C10, R10, C4, R14, C14, R16, C18, R39, R48).",
+  "provenance": {
+    "immutable_values_policy": "All printed refdes, component values, power/voltage ratings, polarities, and net connections reflect exact symbols on TWEAKER40-POWER (2/2, 2011.05.20) at 600 DPI, qualified by (sheet, board, refdes). Literal schematic anomalies (V3B cathode/grid return missing AGND symbol, V-3 pin 5 -> RL1 2L, U2A pin 4 open stub, R1/+18V vs Wave 5 REF=AGND idealization, SW1 right pole vs fixed-gain U2B) are isolated in anomaly_resolutions, operating_point_parameters, and idealizations.",
+    "sources": [
+      {
+        "id": "TWEAKER40-POWER",
+        "path": "References/Schematics/power.pdf",
+        "sheet_id": "TWEAKER40-POWER",
+        "pdf_title": "Protel Schematic",
+        "revision_or_date": "2011.05.20 (PDF CreationDate 2011-07-25)",
+        "page": "2/2",
+        "notes": "Title block HONGYUELECTROICS CO.,LTD (sic), drawn 冯信光; revision table blank. POWER PCB grids C1-D4 inspected at 600 DPI."
+      }
+    ]
+  },
+  "external_terminals": {
+    "AGND": { "role": "ground", "description": "Audio & power-supply star ground reference on POWER PCB." },
+    "CHASSIS_GND": { "role": "ground", "description": "4-bar chassis/earth ground symbol tied to V-3 pin 4." },
+    "FX_IN": { "role": "external_terminal", "description": "Audio input at POWER CN5 pin 1 (FROM PRE2 CN3.1) into R58 (10K)." },
+    "PI_IN_FROM_FX": { "role": "external_terminal", "description": "FX Loop output after R51 (10K) feeding POWER C39 (0.01u) into V-4 phase inverter." },
+    "B_PLUS_PI": { "role": "power_rail", "description": "Preamp/PI/FX B+ supply rail from POWER QC1 (FROM PRE1 QC15) into R28 (4K7 1W); nominal 415.3855 V from Wave 4." },
+    "VCC_36V": { "role": "power_rail", "description": "Regulated +36V op-amp positive supply rail from POWER U1 (LM317HVT) to U2B pin 8 and C10." },
+    "BIAS_18V": { "role": "power_rail", "description": "+18V mid-supply bias rail from POWER U1 divider (R5/R2 2K2/2K2) to C6, R9, and R1." },
+    "PWR_12V": { "role": "power_rail", "description": "+12V DC relay and optocoupler supply rail (from PRE1 CN6 -> POWER CN6)." },
+    "PWR_RL1_COIL_NEG": { "role": "external_terminal", "description": "WH1 LOOP driver net from POWER Q1 (MPSA27) collector to RL1 coil negative." },
+    "WH2_MUTE": { "role": "external_terminal", "description": "WH2 MUTE driver net from POWER Q2 (MPSA27) collector to U3 LED cathode (pin 2)." },
+    "NC_V3_9": { "role": "nc", "description": "V-3 12AX7 heater center tap pin 9 drawn as an open stub." },
+    "NC_U2A_4": { "role": "nc", "description": "U2A NE5532N pin 4 (negative supply) drawn as an open stub on TWEAKER40-POWER (no VEE net attached; pin 8/4 split across U2B/U2A)." },
+    "NC_PWR_RL1_4L": { "role": "nc", "description": "POWER RL1 left NO contact (pin 4L) drawn as an open stub." },
+    "NC_PWR_RL1_4R": { "role": "nc", "description": "POWER RL1 right NO contact (pin 4R) drawn as an open stub." },
+    "NC_SW1_1B": { "role": "nc", "description": "POWER SW1 left pole lower throw pin drawn as an open stub." },
+    "NC_SW1_3A": { "role": "nc", "description": "POWER SW1 right pole upper throw pin drawn as an open stub." },
+    "NC_J2_TIP_NORM": { "role": "nc", "description": "SEND jack J2 tip switched normal contact (unused on schematic)." },
+    "NC_J2_RING_NORM": { "role": "nc", "description": "SEND jack J2 ring switched normal contact (unused on schematic)." },
+    "NC_J2_RING": { "role": "nc", "description": "SEND jack J2 ring contact bar (unused on schematic)." }
+  },
+  "operating_point_parameters": {
+    "B_PLUS_PI": {
+      "value": 415.3855,
+      "unit": "V",
+      "node": "B_PLUS_PI",
+      "classification": "supply_operating_point_parameter",
+      "source_basis": "Wave 4 nominal B_PLUS_PI DC operating point at POWER QC1 (V_HV_RAW = 445.0 V, R_SAG = 50.0 Ohm, PRE1 R41 = 470.0 Ohm, PRE1 R44 = 4.7 kOhm).",
+      "notes": "Isolated from immutable schematic values; feeds R28 (4K7 1W) -> V3_BPLUS."
+    },
+    "BIAS_18V": {
+      "value": 18.0,
+      "unit": "V",
+      "node": "BIAS_18V",
+      "classification": "supply_operating_point_parameter",
+      "source_basis": "Labelled '+18V' on TWEAKER40-POWER (derived from U1 +36V via R5/R2 2K2/2K2 mid-supply divider).",
+      "notes": "Mid-supply bias reference for U2B (+) via R9 (470K) and OPAMP_NE5532 REF pin in Wave 5 MNA/SPICE netlists."
+    },
+    "VCC_36V": {
+      "value": 36.0,
+      "unit": "V",
+      "node": "VCC_36V",
+      "classification": "supply_operating_point_parameter",
+      "source_basis": "Labelled '+36V' on TWEAKER40-POWER U2B pin 8 (regulated by POWER PCB U1 LM317HVT).",
+      "notes": "Single-supply positive rail for U2 NE5532N (bypassed by C10 0.1/100V)."
+    }
+  },
+  "uncertain_parameters": {
+    "U3_R_UNMUTED": {
+      "value": 1e12,
+      "unit": "Ohm",
+      "node": "FX_MUTE_NODE",
+      "component_ref": "POWER PCB:U3",
+      "classification": "calibration_parameter",
+      "source_basis": "Idealized off-state H11F1 opto-FET channel resistance (pins 4-6) when WH2 MUTE LED is off.",
+      "notes": "Nominal Wave 5 unmuted state."
+    },
+    "U3_R_MUTED": {
+      "value": 100.0,
+      "unit": "Ohm",
+      "node": "FX_MUTE_NODE",
+      "component_ref": "POWER PCB:U3",
+      "classification": "calibration_parameter",
+      "source_basis": "Typical H11F1 opto-FET on-state resistance (pins 4-6) under R24 (820R) +12V LED current.",
+      "notes": "Yields > 40 dB / > 60 dB shunt attenuation behind R58 (10K) when muted."
+    },
+    "R_PI_LOAD": {
+      "value": 1000000.0,
+      "unit": "Ohm",
+      "node": "PI_IN_FROM_FX",
+      "classification": "calibration_parameter",
+      "source_basis": "Effective Wave 4 V-4 phase inverter input DC/AC load impedance presented to R51 (10K) via C39 (0.01u).",
+      "notes": "Matches R50 = 1M grid leak into PI_TAIL in standalone FX Loop netlists."
+    }
+  },
+  "anomaly_resolutions": {
+    "PWR_V3B_cathode_grid_return_agnd": {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "V-3",
+      "description": "On TWEAKER40-POWER (grid D2), V-3 (V3B) cathode resistor R57 (1K), cathode bypass capacitor C45 (22u/50V), and grid leak resistor R54 (1M) join at a local wire (V3B_RET_FLOATING) with no AGND ground symbol drawn.",
+      "default_audit_mode": "resolved_agnd",
+      "modes": {
+        "schematic_literal": {
+          "summary": "R57/C45/R54 return wire left floating without AGND connection as literally drawn.",
+          "electrical_effect": "V3B cathode has no DC current path to ground, floating near V3_BPLUS and disabling return recovery amplification."
+        },
+        "resolved_agnd": {
+          "summary": "Connect R57/C45/R54 common return node to AGND.",
+          "electrical_effect": "Establishes normal self-biased common-cathode / anode-follower operating point (V3B_K ~ 1.554 V, V3B_G ~ 0 V, V3B_P ~ 238.96 V)."
+        }
+      }
+    },
+    "PWR_V3_heater_and_RL1_2L": {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "RL1",
+      "description": "On TWEAKER40-POWER (grids D2-D3), V-3 pin 5 (V3_H5) is wired to RL1 left NC contact 2L (3L=AGND) instead of +12VDC, while RL1 2L has no drawn connection to FX_SEND_DIV for BYPASS send-path muting.",
+      "default_audit_mode": "wave5_mna_model",
+      "modes": {
+        "schematic_literal": {
+          "summary": "RL1 2L wired to V-3 pin 5 (V3_H5), 3L=AGND, V-3 pin 4 to 4-bar GND, pin 9 NC.",
+          "electrical_effect": "Grounds V-3 pin 5 in BYPASS and leaves FX_SEND_DIV unmuted.",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]]
+        },
+        "wave5_mna_model": {
+          "summary": "Omit V-3 heaters from MNA signal/DC netlist (nominal +12VDC/AGND fixed Koren emission) and assign RL1 left pole (2L=FX_SEND_DIV, 3L=AGND) to shunt FX_SEND_DIV in BYPASS.",
+          "electrical_effect": "Mutes solid-state send buffer U2A/U2B in BYPASS (1m closed) and opens cleanly (1T) in LOOP_ACTIVE.",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]]
+        }
+      }
+    },
+    "PWR_U2A_bias_and_SW1_level": {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "SW1",
+      "description": "On TWEAKER40-POWER (grids C1-C4), R1 (470K) bottom ties to BIAS_18V (+18V) with U2A pin 4 open stub, R18 (22K) meets R11 (470K) at SW1 2A, and SW1 right pole (2B=U2B.6, 3B=U2B.7) shorts U2B feedback in Line mode.",
+      "default_audit_mode": "wave5_mna_model",
+      "modes": {
+        "schematic_literal": {
+          "summary": "R1->BIAS_18V, R18->SW1_2A<-R11->AGND, and SW1 right pole shorts U2B pin 6 to pin 7 in LINE mode.",
+          "electrical_effect": "Biases U2A at +18V (matching C1 polarity) and reduces U2B gain from 11x (INST) to 1x (LINE) to maintain near-unity loop throughput.",
+          "closed_pin_pairs": [["1A", "2A"]]
+        },
+        "wave5_mna_model": {
+          "summary": "Wave 5 MNA/SPICE idealization: U2A REF=AGND with R1->AGND, R11 (470K) directly across FX_SEND_DIV->AGND in parallel with R18 (22K) + R_SW1_LVL, and U2B fixed at 11x gain (REF=BIAS_18V, R9->BIAS_18V).",
+          "electrical_effect": "Preserves exact Wave 5 send attenuation (-21.74 dB INST, -5.94 dB LINE, +15.80 dB boost) and loop gains (-0.79 dB BYPASS, -1.63 dB INST).",
+          "closed_pin_pairs": [["1A", "2A"]]
+        }
+      }
+    }
+  },
+  "idealizations": [
+    "B_PLUS_PI fixed/coupled at nominal 415.3855 V (from Wave 4 power_amp_v1.json) feeding R28 (4K7 1W) -> V3_BPLUS.",
+    "U2A modeled with OPAMP_NE5532 REF=AGND (0 V) and R1 (470K) -> AGND, omitting U2A pin 4 open drafting stub; U2B modeled with OPAMP_NE5532 REF=BIAS_18V (+18V) and R9 (470K) -> BIAS_18V.",
+    "V-3 12AX7 heaters (intended +12VDC pin 5, 4-bar GND pin 4, NC pin 9) omitted from MNA/SPICE signal netlists; Koren model assumes nominal cathode emission.",
+    "J1 RETURN tip normalizes to J2 SEND tip via R_LOOP_PATCH = 1 mOhm in standalone FX Loop verification netlists.",
+    "Switched relay/switch contacts (RL1, SW1, U3) use 1 mOhm / 100 Ohm closed and 1 TOhm open resistances so all switched nodes maintain finite DC paths to AGND."
+  ],
+  "components": [
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "CN5",
+      "kind": "connector",
+      "value": "HEADER_2_FROM_PRE2_CN3",
+      "nets": { "1": "FX_IN", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D1", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R24",
+      "kind": "resistor",
+      "value": "820R",
+      "rating": "1/4W",
+      "nets": { "1": "PWR_12V", "2": "U3_LED_A" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D1", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "U3",
+      "kind": "jfet",
+      "value": "H1F1",
+      "nets": { "1": "U3_LED_A", "2": "WH2_MUTE", "4": "FX_MUTE_NODE", "6": "AGND" },
+      "provenance": {
+        "source_id": "TWEAKER40-POWER",
+        "grid": "D1",
+        "legibility": "clear",
+        "status": "transcribed",
+        "notes": "Printed 'H1F1' on TWEAKER40-POWER (typographical for Fairchild H11F1 bilateral photo-FET optocoupler); represented as kind='jfet' under schema.json."
+      },
+      "uncertainties": ["On-state channel resistance parameterized as U3_R_MUTED = 100.0 Ohm (off-state U3_R_UNMUTED = 1e12 Ohm)."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R58",
+      "kind": "resistor",
+      "value": "10K",
+      "nets": { "1": "FX_IN", "2": "FX_MUTE_NODE" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D1", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C36",
+      "kind": "capacitor",
+      "value": "0.01/100V",
+      "rating": "100V",
+      "nets": { "1": "FX_MUTE_NODE", "2": "V3A_G" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D1", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R28",
+      "kind": "resistor",
+      "value": "4K7",
+      "rating": "1W",
+      "nets": { "1": "B_PLUS_PI", "2": "V3_BPLUS" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C25",
+      "kind": "capacitor",
+      "value": "10u/450V",
+      "rating": "450V",
+      "nets": { "pos": "V3_BPLUS", "neg": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "V-3",
+      "sub_unit": "V3A",
+      "kind": "triode",
+      "value": "12AX7",
+      "nets": { "P": "V3_BPLUS", "G": "V3A_G", "K": "V3A_K", "H5": "V3_H5", "H4": "CHASSIS_GND", "H9": "NC_V3_9" },
+      "provenance": {
+        "source_id": "TWEAKER40-POWER",
+        "grid": "D2",
+        "legibility": "clear",
+        "status": "schematic_anomaly",
+        "notes": "Send cathode follower (P=6, G=7, K=8). Pin 5 (V3_H5) anomalously wired to RL1 2L instead of +12VDC; pin 4 tied to 4-bar GND; pin 9 open stub."
+      },
+      "uncertainties": ["See anomaly_resolutions.PWR_V3_heater_and_RL1_2L."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "V-3",
+      "sub_unit": "V3B",
+      "kind": "triode",
+      "value": "12AX7",
+      "nets": { "P": "V3B_P", "G": "V3B_G", "K": "V3B_K" },
+      "provenance": {
+        "source_id": "TWEAKER40-POWER",
+        "grid": "D2",
+        "legibility": "clear",
+        "status": "schematic_anomaly",
+        "notes": "Return anode-follower recovery stage (P=1, G=2, K=3). Cathode/grid return wire (R57/C45/R54) lacks AGND symbol on schematic."
+      },
+      "uncertainties": ["See anomaly_resolutions.PWR_V3B_cathode_grid_return_agnd."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R40",
+      "kind": "resistor",
+      "value": "560R",
+      "nets": { "1": "V3A_K", "2": "V3A_K_TAP" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R66",
+      "kind": "resistor",
+      "value": "33K",
+      "rating": "1/2W",
+      "nets": { "1": "V3A_K_TAP", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R60",
+      "kind": "resistor",
+      "value": "1M",
+      "nets": { "1": "V3A_G", "2": "V3A_K_TAP" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C26",
+      "kind": "capacitor",
+      "value": "0.22/250V",
+      "rating": "250V",
+      "nets": { "1": "V3A_K", "2": "FX_SEND_RAW" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R29",
+      "kind": "resistor",
+      "value": "470K",
+      "nets": { "1": "FX_SEND_RAW", "2": "RL1_3R" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R23",
+      "kind": "resistor",
+      "value": "220K",
+      "nets": { "1": "FX_SEND_RAW", "2": "FX_SEND_DIV" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C1", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R18",
+      "kind": "resistor",
+      "value": "22K",
+      "nets": { "1": "FX_SEND_DIV", "2": "SW1_2A" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C1", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R11",
+      "kind": "resistor",
+      "value": "470K",
+      "nets": { "1": "SW1_2A", "2": "AGND" },
+      "provenance": {
+        "source_id": "TWEAKER40-POWER",
+        "grid": "C1",
+        "legibility": "clear",
+        "status": "transcribed",
+        "notes": "On TWEAKER40-POWER, R11 connects from SW1 2A (R18 bottom) to AGND; Wave 5 MNA/SPICE connects R11 directly from FX_SEND_DIV to AGND in parallel with R18+SW1."
+      },
+      "uncertainties": ["See anomaly_resolutions.PWR_U2A_bias_and_SW1_level."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "SW1",
+      "kind": "switch",
+      "value": "DPDT_PUSH_INST_LINE",
+      "nets": {
+        "1A": "AGND",
+        "2A": "SW1_2A",
+        "3A": "NC_SW1_3A",
+        "1B": "NC_SW1_1B",
+        "2B": "U2B_INN",
+        "3B": "U2B_OUT"
+      },
+      "provenance": {
+        "source_id": "TWEAKER40-POWER",
+        "grid": "C1",
+        "legibility": "clear",
+        "status": "transcribed",
+        "notes": "6-pin DPDT switch: left pole (1A/2A/3A, drawn with 3A open and 1B open) shorts R18/R11 junction to AGND in INST; right pole (2B/3B) shorts U2B pin 6 to pin 7 in LINE."
+      },
+      "uncertainties": ["See anomaly_resolutions.PWR_U2A_bias_and_SW1_level."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C8",
+      "kind": "capacitor",
+      "value": "0.1/100V",
+      "rating": "100V",
+      "nets": { "1": "FX_SEND_DIV", "2": "U2A_IN_R1" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C1", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R1",
+      "kind": "resistor",
+      "value": "470K",
+      "nets": { "1": "U2A_IN_R1", "2": "BIAS_18V" },
+      "provenance": {
+        "source_id": "TWEAKER40-POWER",
+        "grid": "C1",
+        "legibility": "clear",
+        "status": "transcribed",
+        "notes": "Drawn wired to +18V (BIAS_18V) bus on TWEAKER40-POWER; Wave 5 MNA/SPICE uses AGND (matching U2A REF=AGND)."
+      },
+      "uncertainties": ["See anomaly_resolutions.PWR_U2A_bias_and_SW1_level."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R6",
+      "kind": "resistor",
+      "value": "1K",
+      "nets": { "1": "U2A_IN_R1", "2": "U2A_INP" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "U2",
+      "sub_unit": "U2A",
+      "kind": "opamp",
+      "value": "NE5532N",
+      "nets": { "INP": "U2A_INP", "INN": "U2A_OUT", "OUT": "U2A_OUT", "VEE_STUB": "NC_U2A_4" },
+      "provenance": {
+        "source_id": "TWEAKER40-POWER",
+        "grid": "C2",
+        "legibility": "clear",
+        "status": "schematic_anomaly",
+        "notes": "Pins 3/2/1 unity-gain send buffer; pin 4 drawn as open supply stub (NC_U2A_4) on TWEAKER40-POWER."
+      },
+      "uncertainties": ["Wave 5 MNA/SPICE models U2A with OPAMP_NE5532 REF=AGND."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "U2",
+      "sub_unit": "U2B",
+      "kind": "opamp",
+      "value": "NE5532N",
+      "nets": { "INP": "U2B_INP", "INN": "U2B_INN", "OUT": "U2B_OUT", "VCC": "VCC_36V" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["Wave 5 MNA/SPICE models U2B with OPAMP_NE5532 REF=BIAS_18V (+18V)."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C10",
+      "kind": "capacitor",
+      "value": "0.1/100V",
+      "rating": "100V",
+      "nets": { "1": "VCC_36V", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R4",
+      "kind": "resistor",
+      "value": "100R",
+      "nets": { "1": "U2A_OUT", "2": "U2A_R4_C1" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C1",
+      "kind": "capacitor",
+      "value": "22u/50V",
+      "rating": "50V",
+      "nets": { "pos": "U2A_R4_C1", "neg": "FX_SEND_JACK" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R17",
+      "kind": "resistor",
+      "value": "220K",
+      "nets": { "1": "FX_SEND_JACK", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "J2",
+      "kind": "jack",
+      "value": "FX_SEND_1_4_INCH",
+      "nets": {
+        "TIP": "FX_SEND_JACK",
+        "TIP_NORM": "NC_J2_TIP_NORM",
+        "RING": "NC_J2_RING",
+        "RING_NORM": "NC_J2_RING_NORM",
+        "SLEEVE": "J2_SLEEVE",
+        "CHASSIS_SLV": "J2_CHASSIS_SLV"
+      },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["FX_SEND_JACK normalizes to J1 RETURN tip normal contact when J1 is unplugged."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R8",
+      "kind": "resistor",
+      "value": "10R",
+      "rating": "1/2W",
+      "nets": { "1": "J2_SLEEVE", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C5",
+      "kind": "capacitor",
+      "value": "0.1/100V",
+      "rating": "100V",
+      "nets": { "1": "J2_SLEEVE", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C3",
+      "kind": "capacitor",
+      "value": "0.1/100V",
+      "rating": "100V",
+      "nets": { "1": "J2_CHASSIS_SLV", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "J1",
+      "kind": "jack",
+      "value": "FX_RETURN_1_4_INCH",
+      "nets": {
+        "TIP": "FX_RET_JACK",
+        "TIP_NORM": "FX_SEND_JACK",
+        "RING": "AGND",
+        "RING_NORM": "AGND",
+        "SLEEVE": "AGND",
+        "CHASSIS_SLV": "J1_CHASSIS_SLV"
+      },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["Unplugged J1 shorts TIP (FX_RET_JACK) to TIP_NORM (FX_SEND_JACK) via R_LOOP_PATCH = 1 mOhm."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C16",
+      "kind": "capacitor",
+      "value": "0.1/100V",
+      "rating": "100V",
+      "nets": { "1": "J1_CHASSIS_SLV", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R19",
+      "kind": "resistor",
+      "value": "10K",
+      "nets": { "1": "FX_RET_JACK", "2": "FX_RET_IN" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R20",
+      "kind": "resistor",
+      "value": "1M",
+      "nets": { "1": "FX_RET_IN", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C15",
+      "kind": "capacitor",
+      "value": "0.1/100V",
+      "rating": "100V",
+      "nets": { "1": "FX_RET_IN", "2": "U2B_IN_R9" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R9",
+      "kind": "resistor",
+      "value": "470K",
+      "nets": { "1": "U2B_IN_R9", "2": "BIAS_18V" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C6",
+      "kind": "capacitor",
+      "value": "22u/50V",
+      "rating": "50V",
+      "nets": { "pos": "BIAS_18V", "neg": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R13",
+      "kind": "resistor",
+      "value": "1K",
+      "nets": { "1": "U2B_IN_R9", "2": "U2B_INP" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C4",
+      "kind": "capacitor",
+      "value": "22u/50V",
+      "rating": "50V",
+      "nets": { "pos": "U2B_R10_C4", "neg": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R10",
+      "kind": "resistor",
+      "value": "4K7",
+      "nets": { "1": "U2B_R10_C4", "2": "U2B_INN" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R14",
+      "kind": "resistor",
+      "value": "47K",
+      "nets": { "1": "U2B_INN", "2": "U2B_OUT" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C14",
+      "kind": "capacitor",
+      "value": "22p",
+      "nets": { "1": "U2B_INN", "2": "U2B_OUT" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R16",
+      "kind": "resistor",
+      "value": "4K7",
+      "nets": { "1": "U2B_OUT", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C18",
+      "kind": "capacitor",
+      "value": "0.1/100V",
+      "rating": "100V",
+      "nets": { "1": "U2B_OUT", "2": "U2B_OUT_AC" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R39",
+      "kind": "resistor",
+      "value": "1M",
+      "nets": { "1": "U2B_OUT_AC", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R48",
+      "kind": "resistor",
+      "value": "470K",
+      "nets": { "1": "U2B_OUT_AC", "2": "FX_SUM" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "D2",
+      "kind": "diode",
+      "value": "1N4007",
+      "nets": { "K": "PWR_12V", "A": "PWR_RL1_COIL_NEG" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C21",
+      "kind": "capacitor",
+      "value": "1u/50V",
+      "rating": "50V",
+      "nets": { "pos": "PWR_12V", "neg": "PWR_RL1_COIL_NEG" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "RL1",
+      "kind": "relay",
+      "value": "RELAY_DPDT_FX_LOOP",
+      "nets": {
+        "COIL_POS": "PWR_12V",
+        "COIL_NEG": "PWR_RL1_COIL_NEG",
+        "2L": "V3_H5",
+        "3L": "AGND",
+        "4L": "NC_PWR_RL1_4L",
+        "2R": "FX_SUM",
+        "3R": "RL1_3R",
+        "4R": "NC_PWR_RL1_4R"
+      },
+      "provenance": {
+        "source_id": "TWEAKER40-POWER",
+        "grid": "D3",
+        "legibility": "clear",
+        "status": "schematic_anomaly",
+        "notes": "Literal drawing connects 2L to V-3 pin 5 (V3_H5); Wave 5 model assigns 2L to FX_SEND_DIV for BYPASS send muting."
+      },
+      "uncertainties": ["See anomaly_resolutions.PWR_V3_heater_and_RL1_2L."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C35",
+      "kind": "capacitor",
+      "value": "0.01/100V",
+      "rating": "100V",
+      "nets": { "1": "FX_SUM", "2": "V3B_G" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R54",
+      "kind": "resistor",
+      "value": "1M",
+      "nets": { "1": "V3B_G", "2": "V3B_RET_FLOATING" },
+      "provenance": {
+        "source_id": "TWEAKER40-POWER",
+        "grid": "D2",
+        "legibility": "clear",
+        "status": "schematic_anomaly",
+        "notes": "Bottom end joins R57/C45 without AGND symbol on TWEAKER40-POWER."
+      },
+      "uncertainties": ["See anomaly_resolutions.PWR_V3B_cathode_grid_return_agnd."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R57",
+      "kind": "resistor",
+      "value": "1K",
+      "nets": { "1": "V3B_K", "2": "V3B_RET_FLOATING" },
+      "provenance": {
+        "source_id": "TWEAKER40-POWER",
+        "grid": "D2",
+        "legibility": "clear",
+        "status": "schematic_anomaly",
+        "notes": "Bottom end joins C45/R54 without AGND symbol on TWEAKER40-POWER."
+      },
+      "uncertainties": ["See anomaly_resolutions.PWR_V3B_cathode_grid_return_agnd."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C45",
+      "kind": "capacitor",
+      "value": "22u/50V",
+      "rating": "50V",
+      "nets": { "pos": "V3B_K", "neg": "V3B_RET_FLOATING" },
+      "provenance": {
+        "source_id": "TWEAKER40-POWER",
+        "grid": "D2",
+        "legibility": "clear",
+        "status": "schematic_anomaly",
+        "notes": "Negative end joins R57/R54 without AGND symbol on TWEAKER40-POWER."
+      },
+      "uncertainties": ["See anomaly_resolutions.PWR_V3B_cathode_grid_return_agnd."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R36",
+      "kind": "resistor",
+      "value": "100K",
+      "rating": "1W",
+      "nets": { "1": "V3_BPLUS", "2": "V3B_P" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C30",
+      "kind": "capacitor",
+      "value": "0.047/400V",
+      "rating": "400V",
+      "nets": { "1": "V3B_P", "2": "FX_OUT_ATTEN" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R47",
+      "kind": "resistor",
+      "value": "470K",
+      "nets": { "1": "FX_OUT_ATTEN", "2": "FX_SUM" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C32",
+      "kind": "capacitor",
+      "value": "22p",
+      "nets": { "1": "FX_OUT_ATTEN", "2": "FX_SUM" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R51",
+      "kind": "resistor",
+      "value": "10K",
+      "nets": { "1": "FX_OUT_ATTEN", "2": "PI_IN_FROM_FX" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    }
+  ],
+  "switch_truth_tables": [
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "RL1",
+      "control_name": "FX LOOP ENGAGE / BYPASS",
+      "actuator_type": "relay_coil",
+      "states": [
+        {
+          "state_name": "BYPASS",
+          "condition": "coil_deenergized (COM 3 <-> NC 2)",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]],
+          "electrical_effect": "Closes 3R-2R (R29 470K from FX_SEND_RAW into FX_SUM, ~-0.79 dB @ 1 kHz overall); Wave 5 model closes 3L-2L to shunt FX_SEND_DIV to AGND (1m)."
+        },
+        {
+          "state_name": "LOOP_ACTIVE",
+          "condition": "coil_energized (COM 3 <-> NO 4)",
+          "closed_pin_pairs": [["3L", "4L"], ["3R", "4R"]],
+          "electrical_effect": "Opens 3R-2R (1T) and 3L-2L (1T), routing signal from FX_SEND_RAW through R23/R11/R18/SW1 -> U2A -> J2 SEND -> J1 RETURN -> U2B -> R48 -> FX_SUM -> V3B."
+        }
+      ],
+      "uncertainties": ["See anomaly_resolutions.PWR_V3_heater_and_RL1_2L for literal V-3 pin 5 vs Wave 5 FX_SEND_DIV mute."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "SW1",
+      "control_name": "FX LOOP LEVEL (INSTRUMENT / LINE)",
+      "actuator_type": "manual_switch",
+      "states": [
+        {
+          "state_name": "INSTRUMENT",
+          "condition": "button_out_or_inst (1A <-> 2A closed, 2B <-> 1B open)",
+          "closed_pin_pairs": [["1A", "2A"], ["1B", "2B"]],
+          "electrical_effect": "Grounds R18 (22K) leg to AGND (R_SW1_LVL = 1m), giving -21.74 dB @ 1 kHz at FX_SEND_JACK and -1.63 dB overall patched loop gain."
+        },
+        {
+          "state_name": "LINE",
+          "condition": "button_in_or_line (2A <-> 3A open_to_AGND, 2B <-> 3B closed on literal drawing)",
+          "closed_pin_pairs": [["2A", "3A"], ["2B", "3B"]],
+          "electrical_effect": "Opens R18 ground shunt (R_SW1_LVL = 1T), boosting FX_SEND_JACK to -5.94 dB @ 1 kHz (+15.80 dB vs INST). Wave 5 model keeps U2B at fixed 11x gain; literal 2B-3B shorts U2B to 1x."
+        }
+      ],
+      "uncertainties": ["See anomaly_resolutions.PWR_U2A_bias_and_SW1_level."]
+    }
+  ]
+}

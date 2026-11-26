@@ -1,0 +1,117 @@
+* Tweaker 40 Wave 4 Reference Netlist: Power Amplifier & B+ Sag Supply (MODERN Mode)
+* Sheets: TWEAKER40-POWER (2/2, 2011.05.20) & TWEAKER40-PRE HV B+ Chain (1/2, 2011.05.20)
+* Uncertain / operating-point parameters:
+*   V_HV_RAW = 445.0 V, R_SAG = 50.0 Ohm, V_BIAS = -43.0 V
+*   OT Z_aa = 4k (8R tap: 2n = 22.3606798, n = 11.1803399), R_PRI1=R_PRI2=70, L_PRI1=L_PRI2=15H, R_CORE=100k, R_SEC=0.4, R_LOAD=8.0
+* Anomaly & idealization notes:
+*   - PRE1 R41 printed 470K 5W on TWEAKER40-PRE is resolved to 470.0 Ohm (screen dropper).
+*   - POWER RL2 modeled with Wave 4 2-switch idealization (R_RL2_BOT across R25||C22 = 1T; R_RL2_TOP across R34 = 1m; literal RL2 4B->NFB_M2 omitted).
+*   - Half-primaries coupled via 3-winding VCCS Norton network (n=11.1803399, r_c=2m) so Class AB cutoff matches K=1 without mutual-L syntax.
+
+.subckt TRIODE_12AX7_KOREN P G K PARAMS: MU=100.0 EX=1.4 KG1=1060.0 KP=600.0 KVB=300.0 RGI=2000.0 VG0=0.2 GMIN=1e-12
+.func softplus(u) { (u > 40) ? u : ln(1 + exp(max(-60, min(40, u)))) }
+.func uval(vpk, vgk) { KP * (1.0/MU + vgk / sqrt(KVB + vpk*vpk)) }
+.func e1val(vpk, vgk) { (vpk / KP) * softplus(uval(vpk, vgk)) }
+.func e1pos(vpk, vgk) { 0.5 * (e1val(vpk, vgk) + sqrt(e1val(vpk, vgk)*e1val(vpk, vgk) + 1e-14)) }
+.func vgpos(vgk) { 0.5 * ((vgk - VG0) + sqrt((vgk - VG0)*(vgk - VG0) + 1e-12)) }
+Bp P K I = (2.0 / KG1) * pwr(e1pos(V(P,K), V(G,K)), EX) + GMIN * V(P,K)
+Bg G K I = (1.0 / RGI) * pwr(vgpos(V(G,K)), 1.5) + GMIN * V(G,K)
+.ends TRIODE_12AX7_KOREN
+
+.subckt PENTODE_6L6_KOREN P G2 G1 K PARAMS: MU=8.7 EX=1.35 KG1=1460.0 KG2=4500.0 KP=48.0 KVB=12.0 RGI=1000.0 VG0=0.2 GMIN=1e-12
+.func softplus(u) { (u > 40) ? u : ln(1 + exp(max(-60, min(40, u)))) }
+.func uval(vg2k, vg1k) { KP * (1.0/MU + vg1k / sqrt(KVB + vg2k*vg2k)) }
+.func e1val(vg2k, vg1k) { (vg2k / KP) * softplus(uval(vg2k, vg1k)) }
+.func e1pos(vg2k, vg1k) { 0.5 * (e1val(vg2k, vg1k) + sqrt(e1val(vg2k, vg1k)*e1val(vg2k, vg1k) + 1e-14)) }
+.func vgpos(vg1k) { 0.5 * ((vg1k - VG0) + sqrt((vg1k - VG0)*(vg1k - VG0) + 1e-12)) }
+Bp P K I = (2.0 / KG1) * pwr(e1pos(V(G2,K), V(G1,K)), EX) * atan(V(P,K) / sqrt(KVB)) + GMIN * V(P,K)
+Bg2 G2 K I = (2.0 / KG2) * pwr(e1pos(V(G2,K), V(G1,K)), EX) + GMIN * V(G2,K)
+Bg1 G1 K I = (1.0 / RGI) * pwr(vgpos(V(G1,K)), 1.5) + GMIN * V(G1,K)
+.ends PENTODE_6L6_KOREN
+
+* 3-node B+ Sag Supply Chain (PRE1 PCB) & Fixed Bias (POWER PCB)
+V_HV_RAW hv_raw 0 DC 445.0
+R_SAG hv_raw b_plus_ot_ct 50.0
+C29_PRE1 b_plus_ot_ct 0 100u
+R37_PRE1 b_plus_ot_ct 0 470k
+R41_PRE1 b_plus_ot_ct b_plus_screen 470.0
+C32_PRE1 b_plus_screen 0 100u
+R44_PRE1 b_plus_screen b_plus_pi 4.7k
+C37_PRE1 b_plus_pi 0 100u
+V_BIAS v_bias 0 DC -43.0
+
+* Input & V-4 12AX7 Long-Tailed Pair Phase Inverter (POWER PCB)
+Vin pi_in 0 DC 0 AC 1 SIN(0 0.5 1k)
+C39_PWR pi_in v4a_g 0.01u
+R21_PWR b_plus_pi v4a_p 82k
+R22_PWR b_plus_pi v4b_p 100k
+C24_PWR v4a_p v4b_p 100p
+XV4A v4a_p v4a_g pi_k TRIODE_12AX7_KOREN
+XV4B v4b_p v4b_g pi_k TRIODE_12AX7_KOREN
+R38_PWR pi_k pi_tail 470.0
+R50_PWR v4a_g pi_tail 1Meg
+R31_PWR v4b_g pi_tail 1Meg
+R53_PWR pi_tail pi_nfb 10k
+R52_PWR pi_nfb 0 4.7k
+C41_PWR v4b_g pi_nfb 0.1u
+
+* PI -> 6L6 Coupling, Bias Feed & Grid Stoppers (POWER PCB)
+C31_PWR v4a_p v2_g1_pre 0.022u
+R55_PWR v2_g1_pre v_bias 220k
+R35_PWR v2_g1_pre v2_g1 4.7k
+C20_PWR v4b_p v1_g1_pre 0.022u
+R56_PWR v1_g1_pre v_bias 220k
+R44_PWR v1_g1_pre v1_g1 4.7k
+
+* V-1 & V-2 6L6GC Push-Pull Output Stage (POWER PCB)
+R46_PWR b_plus_screen v1_g2 1k
+R45_PWR b_plus_screen v2_g2 1k
+XV1 v1_p v1_g2 v1_g1 pa_k PENTODE_6L6_KOREN
+XV2 v2_p v2_g2 v2_g1 pa_k PENTODE_6L6_KOREN
+R12_PWR pa_k 0 1.0
+
+* Output Transformer (IMP PCB SW1=8R default, 2n=22.3606798, n=11.1803399, V_sec_ideal=-V(w_v1,w_v2)/2n)
+R_PRI1 v1_p w_v1 70.0
+R_PRI2 v2_p w_v2 70.0
+L_PRI1 w_v1 b_plus_ot_ct 15.0
+L_PRI2 w_v2 b_plus_ot_ct 15.0
+R_CORE w_v1 w_v2 100k
+G_H1_SELF w_v1 b_plus_ot_ct w_v1 b_plus_ot_ct {1.0/(11.1803399*11.1803399*0.002)}
+G_H1_FB   w_v1 b_plus_ot_ct sec_int 0 {1.0/(11.1803399*0.002)}
+G_H1_SEC  sec_int 0 w_v1 b_plus_ot_ct {1.0/(11.1803399*0.002)}
+G_H2_SELF b_plus_ot_ct w_v2 b_plus_ot_ct w_v2 {1.0/(11.1803399*11.1803399*0.002)}
+G_H2_FB   b_plus_ot_ct w_v2 sec_int 0 {1.0/(11.1803399*0.002)}
+G_H2_SEC  sec_int 0 b_plus_ot_ct w_v2 {1.0/(11.1803399*0.002)}
+R_SEC_C   sec_int 0 0.001
+R_SEC     sec_int spk_out 0.4
+R_LOAD    spk_out 0 8.0
+
+* Global NFB & POWER RL2 (MODERN: RL2 energized -> R_RL2_BOT=1T, R_RL2_TOP=1m)
+R25_PWR spk_out nfb_m1 1Meg
+C22_PWR spk_out nfb_m1 0.0068u
+R_RL2_BOT spk_out nfb_m1 1T
+R26_PWR nfb_m1 nfb_m2 100k
+C23_PWR nfb_m1 nfb_m2 1000p
+R42_PWR nfb_m2 nfb_c43 47k
+C43_PWR nfb_c43 pi_nfb 100u
+C42_PWR pi_nfb nfb_r41_c42 0.1u
+R41_PWR nfb_r41_c42 nfb_r34_r41 2.7k
+R34_PWR nfb_r34_r41 0 47k
+R_RL2_TOP nfb_r34_r41 0 1m
+
+.control
+set noaskquit
+op
+print v(b_plus_ot_ct) v(b_plus_screen) v(b_plus_pi) v(v4a_p) v(v4b_p) v(pi_k) v(pi_tail) v(pi_nfb) v(v1_g1) v(v2_g1) v(pa_k) v(spk_out)
+ac dec 20 20 20k
+meas ac gain_60hz find vdb(spk_out) at=60
+meas ac gain_1khz find vdb(spk_out) at=1000
+meas ac gain_5khz find vdb(spk_out) at=5000
+meas ac ph_1khz find vp(spk_out) at=1000
+tran 20u 10m
+meas tran vspk_max max v(spk_out) from=5m to=10m
+meas tran vspk_min min v(spk_out) from=5m to=10m
+meas tran bp_min min v(b_plus_ot_ct) from=5m to=10m
+quit
+.endc
+.end

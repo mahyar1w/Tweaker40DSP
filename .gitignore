@@ -1,0 +1,12 @@
+build/
+Build/
+cmake-build-*/
+.cache/
+compile_commands.json
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.wav
+*.reapeaks
+*.nam
+References/

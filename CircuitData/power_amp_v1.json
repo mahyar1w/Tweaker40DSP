@@ -1,0 +1,1273 @@
+{
+  "schema_version": "1.0.0",
+  "circuit_name": "Egnater Tweaker 40 - Power Amplifier, Global NFB, Output Transformer & B+ Sag Supply (TWEAKER40-POWER + TWEAKER40-PRE HV Chain)",
+  "scope": "Complete Wave 4 power amplifier and HV/bias supply transcription: PRE1 PCB 3-node B+ sag chain (C29, R37, R41 anomaly, C32, R44, C37, QC10, QC14, QC15), POWER PCB fixed negative bias supply (QC2/QC3, R49, D4, C34, R63, C33, R62, C40, VR1, R65), V-4 12AX7 long-tailed pair phase inverter, PI-to-6L6 coupling & grid stoppers (C31/R55/R35, C20/R56/R44), V-1 & V-2 6L6GC push-pull stage (R46, R45, F1, R12, TP1/TP2), global NFB & POWER RL2 Vintage/Modern switching, IMP PCB (OT, SW1 4/8/16R taps, FB, OUT), and JACK PCB speaker outputs (J3 MAIN, J2 EXT, RL1).",
+  "provenance": {
+    "immutable_values_policy": "All printed refdes, component values, power/voltage ratings, and net connections reflect exact symbols on TWEAKER40-POWER (2/2) and TWEAKER40-PRE (1/2), qualified by (sheet, board, refdes). Schematic drafting errors, heater/relay anomalies, unprinted OT winding parameters, and nominal supply operating points are isolated in anomaly_resolutions, operating_point_parameters, uncertain_parameters, and idealizations.",
+    "sources": [
+      {
+        "id": "TWEAKER40-POWER",
+        "path": "References/Schematics/power.pdf",
+        "sheet_id": "TWEAKER40-POWER",
+        "pdf_title": "Protel Schematic",
+        "revision_or_date": "2011.05.20 (PDF CreationDate 2011-07-25)",
+        "page": "2/2",
+        "notes": "Title block HONGYUELECTROICS CO.,LTD (sic), drawn 冯信光; revision table blank. Inspected at 600 DPI across POWER PCB, IMP PCB, and JACK PCB."
+      },
+      {
+        "id": "TWEAKER40-PRE",
+        "path": "References/Schematics/preamp.pdf",
+        "sheet_id": "TWEAKER40-PRE",
+        "pdf_title": "Protel Schematic",
+        "revision_or_date": "2011.05.20 (PDF CreationDate 2011-07-25)",
+        "page": "1/2",
+        "notes": "HV rectifier and 3-node B+ sag filter chain on PRE1 PCB (grid B2-B3) inspected at 600 DPI."
+      },
+      {
+        "id": "TWEAKER44-PT",
+        "path": "References/Schematics/power_transformer_spec.pdf",
+        "sheet_id": "F2-001-06A / F2-001-11A",
+        "pdf_title": "Scanned 2-page PDF (Acrobat PDFMaker 10.0 for Word)",
+        "revision_or_date": "JUL.20.2011 (PDF CreationDate 2013-08-27)",
+        "page": "1-2/2",
+        "notes": "FEDERAL ELECTRONIC CO., LTD. P/N TWEAKER44-PT. Winding #1 HV (329.7 VAC x 2) and Winding #4 Bias (62.8 VAC / -80 VDC rated); winding DCRs left blank."
+      }
+    ]
+  },
+  "external_terminals": {
+    "AGND": { "role": "ground", "description": "Audio & HV power-supply star ground reference (PRE1 QC1 <-> POWER QC4, POWER QC2 PT/YEL return)." },
+    "CHASSIS_GND": { "role": "ground", "description": "4-bar chassis/earth ground on JACK PCB J2/J3 sleeves." },
+    "PI_IN_FROM_FX": { "role": "external_terminal", "description": "Audio input into POWER C39 (0.01u) from FX Loop R51 (10K)." },
+    "PWR_12V": { "role": "power_rail", "description": "+12V DC relay coil supply on POWER PCB and JACK PCB (from PRE1 CN6 -> POWER CN6)." },
+    "PWR_RL2_COIL_NEG": { "role": "external_terminal", "description": "POWER CN8 pin 1 driven by PRE1 CN3.1 (Q1 collector) for Vintage/Modern RL2." },
+    "JACK_RL1_COIL_NEG": { "role": "external_terminal", "description": "JACK CN3 pin 2 driven by POWER CN3.2 (Q3 TIP120 collector) for speaker protection RL1." },
+    "BIAS_AC_IN_HOT": { "role": "power_rail", "description": "TWEAKER44-PT winding #4 (62.8 VAC PT/YEL) to POWER QC3 (return QC2 tied to AGND)." },
+    "WH1C": { "role": "power_rail", "description": "6.3 VAC filament winding #2 leg 1 (PT/GRN -> POWER QC8) to V-1/V-2 pin 7." },
+    "WH2C": { "role": "power_rail", "description": "6.3 VAC filament winding #2 leg 2 (PT/GRN -> POWER QC9) to V-1/V-2 pin 2." },
+    "WH1D": { "role": "power_rail", "description": "V-4 12AX7 PI heater leg 1 (pin 5; exact voltage vs WH1C unverified)." },
+    "WH2D": { "role": "power_rail", "description": "V-4 12AX7 PI heater leg 2 (pin 4; exact voltage vs WH2C unverified)." },
+    "SPK_OUT": { "role": "external_terminal", "description": "Selected speaker hot output from IMP PCB SW1 -> JACK QC1 -> J3 MAIN / J2 EXT." },
+    "SPK_COMMON": { "role": "external_terminal", "description": "OT secondary common return (IMP QC5/QC6 -> JACK QC2 -> J3/J2/RL1)." },
+    "NC_PWR_RL2_2T": { "role": "nc", "description": "Unconnected NC contact (top pole, left pin 2T) on POWER RL2." },
+    "NC_IMP_SW1_4": { "role": "nc", "description": "Unconnected pin 4 on IMP PCB SW1." },
+    "NC_IMP_SW1_7": { "role": "nc", "description": "Unconnected pin 7 on IMP PCB SW1." },
+    "NC_IMP_SW1_8": { "role": "nc", "description": "Unconnected pin 8 on IMP PCB SW1." },
+    "NC_IMP_FB_2": { "role": "nc", "description": "FB pin 2 drawn with open stub on IMP PCB (CN2.2 is AGND on POWER PCB)." },
+    "NC_JACK_RL1_3L": { "role": "nc", "description": "JACK RL1 contact 3L drawn unconnected on power.pdf." },
+    "NC_JACK_RL1_4L": { "role": "nc", "description": "JACK RL1 contact 4L drawn unconnected on power.pdf." },
+    "NC_JACK_RL1_2R": { "role": "nc", "description": "JACK RL1 contact 2R drawn unconnected on power.pdf." },
+    "NC_JACK_RL1_3R": { "role": "nc", "description": "JACK RL1 contact 3R drawn unconnected on power.pdf." },
+    "NC_JACK_RL1_4R": { "role": "nc", "description": "JACK RL1 contact 4R drawn unconnected on power.pdf." },
+    "NC_V4_9": { "role": "nc", "description": "V-4 12AX7 heater center tap pin 9 unconnected." }
+  },
+  "operating_point_parameters": {
+    "V_HV_RAW": {
+      "value": 445.0,
+      "unit": "V",
+      "node": "B_PLUS_OT_CT",
+      "classification": "supply_operating_point_parameter",
+      "source_basis": "Nominal rectified HV DC rail after STANDBY SW (TWEAKER44-PT 329.7 VAC x 2 winding #1 -> D8..D11) feeding B_PLUS_OT_CT via lumped R_SAG = 50 Ohm.",
+      "notes": "Isolated from immutable schematic values; drives B_PLUS_OT_CT through R_SAG."
+    },
+    "V_BIAS": {
+      "value": -43.0,
+      "unit": "V",
+      "node": "V_BIAS",
+      "classification": "supply_operating_point_parameter",
+      "source_basis": "Nominal negative grid bias voltage at POWER C40 / VR1 (B50K center setting) feeding R55 (220K) and R56 (220K).",
+      "notes": "Adjustable via VR1 B50K trimpot on hardware; yields ~51 mA per 6L6GC (~102 mA total cathode current) at idle."
+    }
+  },
+  "uncertain_parameters": {
+    "V_HV_RAW": {
+      "value": 445.0,
+      "unit": "V",
+      "node": "B_PLUS_OT_CT",
+      "classification": "supply_operating_point_parameter",
+      "source_basis": "TWEAKER44-PT HV winding #1 (329.7 VAC x 2 no-load, +/-205 VDC rated).",
+      "notes": "Drives B_PLUS_OT_CT through lumped R_SAG = 50 Ohm; mains variation not pinned on schematic."
+    },
+    "V_BIAS": {
+      "value": -43.0,
+      "unit": "V",
+      "node": "V_BIAS",
+      "classification": "supply_operating_point_parameter",
+      "source_basis": "POWER PCB bias network (R49/D4/R63/R62/VR1 B50K/R65) fed by TWEAKER44-PT 62.8 VAC winding #4.",
+      "notes": "User/tech-adjustable via VR1 B50K trimpot."
+    },
+    "R_SAG": {
+      "value": 50.0,
+      "unit": "Ohm",
+      "classification": "calibration_parameter",
+      "source_basis": "Lumped PT HV winding DCR + rectifier + standby sag resistance; power_transformer_spec.pdf leaves winding DCR blank.",
+      "notes": "Connects HV_RAW_SRC (445 V) to B_PLUS_OT_CT (C29)."
+    },
+    "R_PRI1": {
+      "value": 70.0,
+      "unit": "Ohm",
+      "component_ref": "IMP PCB:OT",
+      "classification": "unprinted_transformer_parameter",
+      "source_basis": "Typical 40W push-pull 6L6 output transformer half-primary DCR (absent from power.pdf).",
+      "notes": "Between V1_P and W_V1."
+    },
+    "R_PRI2": {
+      "value": 70.0,
+      "unit": "Ohm",
+      "component_ref": "IMP PCB:OT",
+      "classification": "unprinted_transformer_parameter",
+      "source_basis": "Typical 40W push-pull 6L6 output transformer half-primary DCR (absent from power.pdf).",
+      "notes": "Between V2_P and W_V2."
+    },
+    "L_PRI1": {
+      "value": 15.0,
+      "unit": "H",
+      "component_ref": "IMP PCB:OT",
+      "classification": "unprinted_transformer_parameter",
+      "source_basis": "Nominal half-primary magnetizing inductance for 40W 6L6 OT (absent from power.pdf).",
+      "notes": "Between W_V1 and B_PLUS_OT_CT (1:1 coupled with L_PRI2 on core)."
+    },
+    "L_PRI2": {
+      "value": 15.0,
+      "unit": "H",
+      "component_ref": "IMP PCB:OT",
+      "classification": "unprinted_transformer_parameter",
+      "source_basis": "Nominal half-primary magnetizing inductance for 40W 6L6 OT (absent from power.pdf).",
+      "notes": "Between W_V2 and B_PLUS_OT_CT (1:1 coupled with L_PRI1 on core)."
+    },
+    "R_CORE": {
+      "value": 100000.0,
+      "unit": "Ohm",
+      "component_ref": "IMP PCB:OT",
+      "classification": "unprinted_transformer_parameter",
+      "source_basis": "Effective core/eddy loss resistance across primary winding (W_V1 to W_V2).",
+      "notes": "Absent from power.pdf."
+    },
+    "R_SEC": {
+      "value": 0.4,
+      "unit": "Ohm",
+      "component_ref": "IMP PCB:OT",
+      "classification": "unprinted_transformer_parameter",
+      "source_basis": "Typical OT secondary winding DCR (absent from power.pdf).",
+      "notes": "In series with ideal secondary voltage V_sec_ideal = -V(W_V1, W_V2)/(2n)."
+    },
+    "OT_Z_AA": {
+      "value": 4000.0,
+      "unit": "Ohm",
+      "component_ref": "IMP PCB:OT",
+      "classification": "unprinted_transformer_parameter",
+      "source_basis": "Nominal plate-to-plate load impedance for dual-6L6GC 40W push-pull stage (absent from power.pdf).",
+      "notes": "Sets turns ratios 2n = sqrt(Z_aa / Z_tap)."
+    },
+    "OT_TURNS_RATIO_4R": {
+      "value": 31.6227766,
+      "unit": "ratio",
+      "component_ref": "IMP PCB:OT",
+      "classification": "unprinted_transformer_parameter",
+      "source_basis": "2n = sqrt(4000 / 4).",
+      "notes": "Used when IMP SW1 = 4R."
+    },
+    "OT_TURNS_RATIO_8R": {
+      "value": 22.3606798,
+      "unit": "ratio",
+      "component_ref": "IMP PCB:OT",
+      "classification": "unprinted_transformer_parameter",
+      "source_basis": "2n = sqrt(4000 / 8).",
+      "notes": "Default IMP SW1 = 8R tap."
+    },
+    "OT_TURNS_RATIO_16R": {
+      "value": 15.8113883,
+      "unit": "ratio",
+      "component_ref": "IMP PCB:OT",
+      "classification": "unprinted_transformer_parameter",
+      "source_basis": "2n = sqrt(4000 / 16).",
+      "notes": "Used when IMP SW1 = 16R."
+    },
+    "R_LOAD_DEFAULT": {
+      "value": 8.0,
+      "unit": "Ohm",
+      "node": "SPK_OUT",
+      "classification": "calibration_parameter",
+      "source_basis": "Default resistive speaker cabinet load across SPK_OUT and SPK_COMMON (AGND).",
+      "notes": "External speaker load impedance."
+    }
+  },
+  "anomaly_resolutions": {
+    "PRE1_R41_value": {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R41",
+      "description": "PRE1 PCB R41 (grid B3) is printed '470K 5W' between B_PLUS_OT_CT (C29) and B_PLUS_SCREEN (C32). A 470 kOhm dropper would collapse screen and PI/preamp B+ rails to near zero volts under idle current.",
+      "default_audit_mode": "resolved_470R",
+      "modes": {
+        "schematic_literal": {
+          "summary": "R41 = 470 kOhm 5W as printed on TWEAKER40-PRE.",
+          "electrical_effect": "Collapses B_PLUS_SCREEN and B_PLUS_PI below ~20 V under 6L6 screen + PI/preamp load, preventing normal amplifier operation."
+        },
+        "resolved_470R": {
+          "summary": "R41 resolved to 470.0 Ohm 5W (drafting unit typo 'K' vs 'R').",
+          "electrical_effect": "Drops ~9.7 V across R41 at idle (B_PLUS_OT_CT ~ 439.7 V -> B_PLUS_SCREEN ~ 430.0 V), feeding R44 (4K7) -> B_PLUS_PI (~415.4 V)."
+        }
+      }
+    },
+    "PWR_RL2_nfb_spdt_vs_shunt": {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "RL2",
+      "description": "On TWEAKER40-POWER (grid B4), RL2 bottom pole is wired SPDT: 3B=NFB_M1, 2B(NC)=SPK_OUT (left of R25||C22), 4B(NO)=NFB_M2 (right of R26||C23), while top pole 3T=AGND, 4T(NO)=NFB_R34_R41, 2T(NC)=unconnected. Wave 4's R_RL2_BOT/R_RL2_TOP abstraction treats the bottom pole as SPST across R25||C22 only (omitting the 3B-4B short across R26||C23 in Modern).",
+      "default_audit_mode": "wave4_2switch_model",
+      "modes": {
+        "schematic_literal": {
+          "summary": "SPDT bottom pole shorts R25||C22 in Vintage (3B-2B) and shorts R26||C23 in Modern (3B-4B), while 3T-4T shorts R34 in Modern.",
+          "electrical_effect": "Modern places R25||C22 in series with R42 and R41+C42 shunt (+2.10 dB at 60 Hz, +0.22 dB at 1 kHz, +2.60 dB at 5 kHz vs Vintage).",
+          "closed_pin_pairs": [["3T", "4T"], ["3B", "4B"]]
+        },
+        "wave4_2switch_model": {
+          "summary": "Wave 4 2-resistor toggle: R_RL2_BOT across R25||C22 (1m Vintage / 1T Modern) and R_RL2_TOP across R34 (1T Vintage / 1m Modern).",
+          "electrical_effect": "Modern places (R25||C22)+(R26||C23)+R42 in series with R41+C42 shunt (+1.86 dB at 60 Hz, +2.39 dB at 1 kHz, +3.56 dB at 5 kHz vs Vintage).",
+          "closed_pin_pairs": [["3T", "4T"]]
+        }
+      }
+    },
+    "PWR_V4_heater_wiring": {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "V-4",
+      "description": "V-4 (12AX7 PI) pins 5 and 4 are labeled WH1D/WH2D (pin 9 NC), distinct from 6.3 VAC WH1C/WH2C on 6L6 V-1/V-2; actual V-4 heater rail voltage (6.3 V vs 12.6 V) is unverified on TWEAKER40-POWER.",
+      "default_audit_mode": "idealized_fixed_emission",
+      "modes": {
+        "schematic_literal": {
+          "summary": "WH1D/WH2D across pins 4-5 with unverified voltage.",
+          "electrical_effect": "No impact in static Koren triode model, which assumes nominal cathode emission."
+        },
+        "idealized_fixed_emission": {
+          "summary": "Koren 12AX7 model assumes nominal heater temperature/emission independent of WH1D/WH2D.",
+          "electrical_effect": "Heater pins omitted from signal/DC MNA netlists."
+        }
+      }
+    },
+    "JACK_RL1_contact_wiring": {
+      "sheet": "TWEAKER40-POWER",
+      "board": "JACK PCB",
+      "refdes": "RL1",
+      "description": "JACK PCB RL1 (grid C8) has only contact 2L wired to QC2 (SPK_COMMON); 3L/4L/2R/3R/4R have no connected traces on power.pdf.",
+      "default_audit_mode": "functional_closed",
+      "modes": {
+        "schematic_literal": {
+          "summary": "JACK RL1 contact 2L only wired as drawn.",
+          "electrical_effect": "Protection relay cannot switch SPK_COMMON return path on the literal drawing."
+        },
+        "functional_closed": {
+          "summary": "Assume speaker protection relay closed/continuous during normal operation (QC2 -> J3/J2 sleeves).",
+          "electrical_effect": "SPK_COMMON continuous to J3 MAIN / J2 EXT speaker return."
+        }
+      }
+    }
+  },
+  "idealizations": [
+    "HV rectifier (D8..D11, C41..C50, STANDBY SW) replaced by V_HV_RAW = 445.0 V through R_SAG = 50.0 Ohm feeding B_PLUS_OT_CT (C29).",
+    "Fixed bias rectifier/divider (QC3/R49/D4/C34/R63/C33/R62/C40/VR1/R65) represented in SPICE/C++ by tunable operating-point source V_BIAS = -43.0 V.",
+    "POWER F1 (F500mAL/250V) treated as an ideal short (0 Ohm) in series with cathode sense resistor R12 (1.0 Ohm).",
+    "IMP PCB SW1 fixed to default 8R tap (where FB.1 and SPK_OUT share the 8R tap) and JACK PCB J3/J2 loaded by R_LOAD_DEFAULT = 8.0 Ohm.",
+    "Tube heaters (WH1C/WH2C, WH1D/WH2D) omitted from DC/AC/transient MNA netlists; Koren models assume nominal emission."
+  ],
+  "components": [
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "QC10",
+      "kind": "connector",
+      "value": "FASTON_OT_CT_RED",
+      "nets": { "1": "B_PLUS_OT_CT" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R37",
+      "kind": "resistor",
+      "value": "470K",
+      "rating": "1W",
+      "nets": { "1": "B_PLUS_OT_CT", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C29",
+      "kind": "capacitor",
+      "value": "100u/475V",
+      "rating": "475V",
+      "nets": { "pos": "B_PLUS_OT_CT", "neg": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R41",
+      "kind": "resistor",
+      "value": "470K",
+      "rating": "5W",
+      "nets": { "1": "B_PLUS_OT_CT", "2": "B_PLUS_SCREEN" },
+      "provenance": {
+        "source_id": "TWEAKER40-PRE",
+        "grid": "B3",
+        "legibility": "clear",
+        "status": "schematic_anomaly",
+        "notes": "Printed '470K 5W' on TWEAKER40-PRE; resolved to 470.0 Ohm 5W in anomaly_resolutions.PRE1_R41_value."
+      },
+      "uncertainties": ["Printed 470K 5W is a schematic unit typo resolved to 470.0 Ohm."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C32",
+      "kind": "capacitor",
+      "value": "100u/475V",
+      "rating": "475V",
+      "nets": { "pos": "B_PLUS_SCREEN", "neg": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "QC14",
+      "kind": "connector",
+      "value": "FASTON_TO_POWER_QC11",
+      "nets": { "1": "B_PLUS_SCREEN" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R44",
+      "kind": "resistor",
+      "value": "4K7",
+      "rating": "2W",
+      "nets": { "1": "B_PLUS_SCREEN", "2": "B_PLUS_PI" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C37",
+      "kind": "capacitor",
+      "value": "100u/475V",
+      "rating": "475V",
+      "nets": { "pos": "B_PLUS_PI", "neg": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "QC15",
+      "kind": "connector",
+      "value": "FASTON_TO_POWER_QC1",
+      "nets": { "1": "B_PLUS_PI" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "QC12",
+      "kind": "connector",
+      "value": "FASTON_STANDBY_OUT",
+      "nets": { "1": "B_PLUS_OT_CT" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["Fed from HV_RAW_SRC through lumped R_SAG in Wave 4 model."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "QC1",
+      "kind": "connector",
+      "value": "FASTON_TO_POWER_QC4",
+      "nets": { "1": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "QC1",
+      "kind": "connector",
+      "value": "FASTON_FROM_PRE1_QC15",
+      "nets": { "1": "B_PLUS_PI" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "QC11",
+      "kind": "connector",
+      "value": "FASTON_SCREEN_FROM_PRE1_QC14",
+      "nets": { "1": "B_PLUS_SCREEN" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "QC4",
+      "kind": "connector",
+      "value": "FASTON_FROM_PRE1_QC1",
+      "nets": { "1": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "QC3",
+      "kind": "connector",
+      "value": "FASTON_PT_YEL_HOT",
+      "nets": { "1": "BIAS_AC_IN_HOT" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "QC2",
+      "kind": "connector",
+      "value": "FASTON_PT_YEL_RET",
+      "nets": { "1": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R49",
+      "kind": "resistor",
+      "value": "100R",
+      "rating": "1W",
+      "nets": { "1": "BIAS_AC_IN_HOT", "2": "BIAS_D4_K" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "D4",
+      "kind": "diode",
+      "value": "1N4007",
+      "nets": { "K": "BIAS_D4_K", "A": "BIAS_C34" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C34",
+      "kind": "capacitor",
+      "value": "100u/160V",
+      "rating": "160V",
+      "nets": { "pos": "AGND", "neg": "BIAS_C34" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R63",
+      "kind": "resistor",
+      "value": "4K7",
+      "rating": "1/2W",
+      "nets": { "1": "BIAS_C34", "2": "BIAS_C33" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C33",
+      "kind": "capacitor",
+      "value": "100u/160V",
+      "rating": "160V",
+      "nets": { "pos": "AGND", "neg": "BIAS_C33" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R62",
+      "kind": "resistor",
+      "value": "10K",
+      "rating": "1/2W",
+      "nets": { "1": "BIAS_C33", "2": "V_BIAS" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C40",
+      "kind": "capacitor",
+      "value": "10u/100V",
+      "rating": "100V",
+      "nets": { "pos": "AGND", "neg": "V_BIAS" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "VR1",
+      "kind": "potentiometer",
+      "value": "B50K",
+      "taper": "B",
+      "nets": { "1": "V_BIAS", "2": "VR1_BOT", "3": "VR1_BOT" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["Nominal center setting yields V_BIAS ~ -43.0 V."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R65",
+      "kind": "resistor",
+      "value": "10K",
+      "rating": "1/4W",
+      "nets": { "1": "AGND", "2": "VR1_BOT" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C39",
+      "kind": "capacitor",
+      "value": "0.01/250V",
+      "rating": "250V",
+      "nets": { "1": "PI_IN_FROM_FX", "2": "V4A_G" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R21",
+      "kind": "resistor",
+      "value": "82K",
+      "rating": "1W",
+      "nets": { "1": "B_PLUS_PI", "2": "V4A_P" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R22",
+      "kind": "resistor",
+      "value": "100K",
+      "rating": "1W",
+      "nets": { "1": "B_PLUS_PI", "2": "V4B_P" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C24",
+      "kind": "capacitor",
+      "value": "100p/1KV",
+      "rating": "1KV",
+      "nets": { "1": "V4A_P", "2": "V4B_P" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "V-4",
+      "sub_unit": "V4A",
+      "kind": "triode",
+      "value": "12AX7",
+      "nets": { "P": "V4A_P", "G": "V4A_G", "K": "PI_K", "H1": "WH1D", "H2": "WH2D", "H_CT": "NC_V4_9" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["Heater WH1D/WH2D nominal voltage unverified; see anomaly_resolutions.PWR_V4_heater_wiring."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "V-4",
+      "sub_unit": "V4B",
+      "kind": "triode",
+      "value": "12AX7",
+      "nets": { "P": "V4B_P", "G": "V4B_G", "K": "PI_K", "H1": "WH1D", "H2": "WH2D", "H_CT": "NC_V4_9" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["Heater WH1D/WH2D nominal voltage unverified; see anomaly_resolutions.PWR_V4_heater_wiring."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R38",
+      "kind": "resistor",
+      "value": "470R",
+      "rating": "1/2W",
+      "nets": { "1": "PI_K", "2": "PI_TAIL" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R50",
+      "kind": "resistor",
+      "value": "1M",
+      "nets": { "1": "V4A_G", "2": "PI_TAIL" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R31",
+      "kind": "resistor",
+      "value": "1M",
+      "nets": { "1": "V4B_G", "2": "PI_TAIL" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R53",
+      "kind": "resistor",
+      "value": "10K",
+      "rating": "1/2W",
+      "nets": { "1": "PI_TAIL", "2": "PI_NFB" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R52",
+      "kind": "resistor",
+      "value": "4K7",
+      "rating": "1/2W",
+      "nets": { "1": "PI_NFB", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C41",
+      "kind": "capacitor",
+      "value": "0.1/250V",
+      "rating": "250V",
+      "nets": { "1": "V4B_G", "2": "PI_NFB" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C31",
+      "kind": "capacitor",
+      "value": "0.022/400V",
+      "rating": "400V",
+      "nets": { "1": "V4A_P", "2": "V2_G1_PRE" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R55",
+      "kind": "resistor",
+      "value": "220K",
+      "nets": { "1": "V2_G1_PRE", "2": "V_BIAS" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R35",
+      "kind": "resistor",
+      "value": "4K7",
+      "nets": { "1": "V2_G1_PRE", "2": "V2_G1" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C20",
+      "kind": "capacitor",
+      "value": "0.022/400V",
+      "rating": "400V",
+      "nets": { "1": "V4B_P", "2": "V1_G1_PRE" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R56",
+      "kind": "resistor",
+      "value": "220K",
+      "nets": { "1": "V1_G1_PRE", "2": "V_BIAS" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R44",
+      "kind": "resistor",
+      "value": "4K7",
+      "nets": { "1": "V1_G1_PRE", "2": "V1_G1" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "QC8",
+      "kind": "connector",
+      "value": "FASTON_PT_GRN_WH1C",
+      "nets": { "1": "WH1C" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "QC9",
+      "kind": "connector",
+      "value": "FASTON_PT_GRN_WH2C",
+      "nets": { "1": "WH2C" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R46",
+      "kind": "resistor",
+      "value": "1K",
+      "rating": "5W FLAMEPROOF",
+      "nets": { "1": "B_PLUS_SCREEN", "2": "V1_G2" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R45",
+      "kind": "resistor",
+      "value": "1K",
+      "rating": "5W FLAMEPROOF",
+      "nets": { "1": "B_PLUS_SCREEN", "2": "V2_G2" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "V-1",
+      "kind": "pentode",
+      "value": "6L6",
+      "nets": { "P": "V1_P", "G2": "V1_G2", "G1": "V1_G1", "K_G3": "PA_K", "H2": "WH2C", "H7": "WH1C" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "V-2",
+      "kind": "pentode",
+      "value": "6L6",
+      "nets": { "P": "V2_P", "G2": "V2_G2", "G1": "V2_G1", "K_G3": "PA_K", "H2": "WH2C", "H7": "WH1C" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "F1",
+      "kind": "fuse",
+      "value": "F500mAL/250V",
+      "rating": "500mA/250V",
+      "nets": { "1": "PA_K", "2": "PA_K_TP1" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["Idealized to 0 Ohm in MNA/SPICE nominal model."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "TP1",
+      "kind": "test_point",
+      "value": "BIAS_TP1",
+      "nets": { "1": "PA_K_TP1" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R12",
+      "kind": "resistor",
+      "value": "1R",
+      "rating": "2W FLAMEPROOF",
+      "nets": { "1": "PA_K_TP1", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "TP2",
+      "kind": "test_point",
+      "value": "BIAS_TP2_AGND",
+      "nets": { "1": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "CN8",
+      "kind": "connector",
+      "value": "HEADER_4_FROM_PRE1_CN3",
+      "nets": { "1": "PWR_RL2_COIL_NEG", "2": "PWR_RON", "3": "PWR_LON", "4": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "CN7",
+      "kind": "connector",
+      "value": "HEADER_3_FROM_PRE2_CN1",
+      "nets": { "1": "PWR_RON", "2": "PWR_LON", "3": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "D3",
+      "kind": "diode",
+      "value": "1N4007",
+      "nets": { "K": "PWR_12V", "A": "PWR_RL2_COIL_NEG" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C17",
+      "kind": "capacitor",
+      "value": "1u/50V",
+      "rating": "50V",
+      "nets": { "pos": "PWR_12V", "neg": "PWR_RL2_COIL_NEG" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "RL2",
+      "kind": "relay",
+      "value": "RELAY_DPDT_VINT_MOD",
+      "nets": {
+        "COIL_POS": "PWR_12V",
+        "COIL_NEG": "PWR_RL2_COIL_NEG",
+        "2T": "NC_PWR_RL2_2T",
+        "3T": "AGND",
+        "4T": "NFB_R34_R41",
+        "2B": "NFB_FB_IN",
+        "3B": "NFB_M1",
+        "4B": "NFB_M2"
+      },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["See anomaly_resolutions.PWR_RL2_nfb_spdt_vs_shunt for literal 4B->NFB_M2 vs Wave 4 2-switch model."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "CN2",
+      "kind": "connector",
+      "value": "HEADER_2_FROM_IMP_FB",
+      "nets": { "1": "NFB_FB_IN", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R25",
+      "kind": "resistor",
+      "value": "1M",
+      "nets": { "1": "NFB_FB_IN", "2": "NFB_M1" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C22",
+      "kind": "capacitor",
+      "value": "0.0068u",
+      "nets": { "1": "NFB_FB_IN", "2": "NFB_M1" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R26",
+      "kind": "resistor",
+      "value": "100K",
+      "nets": { "1": "NFB_M1", "2": "NFB_M2" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C23",
+      "kind": "capacitor",
+      "value": "1000p",
+      "nets": { "1": "NFB_M1", "2": "NFB_M2" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R42",
+      "kind": "resistor",
+      "value": "47K",
+      "nets": { "1": "NFB_M2", "2": "NFB_C43" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C43",
+      "kind": "capacitor",
+      "value": "100u/100V",
+      "rating": "100V",
+      "nets": { "neg": "NFB_C43", "pos": "PI_NFB" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "B5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "C42",
+      "kind": "capacitor",
+      "value": "0.1/400V",
+      "rating": "400V",
+      "nets": { "1": "PI_NFB", "2": "NFB_R41_C42" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R41",
+      "kind": "resistor",
+      "value": "2K7",
+      "nets": { "1": "NFB_R41_C42", "2": "NFB_R34_R41" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "R34",
+      "kind": "resistor",
+      "value": "47K",
+      "nets": { "1": "NFB_R34_R41", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "IMP PCB",
+      "refdes": "QC10",
+      "kind": "connector",
+      "value": "FASTON_FROM_PRE1_QC10",
+      "nets": { "1": "B_PLUS_OT_CT" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "IMP PCB",
+      "refdes": "OT",
+      "kind": "transformer",
+      "value": "OUTPUT_TRANSFORMER_40W_4_8_16R",
+      "nets": {
+        "PRI_1": "V1_P",
+        "PRI_CT": "B_PLUS_OT_CT",
+        "PRI_2": "V2_P",
+        "SEC_COM": "SPK_COMMON",
+        "SEC_4R": "OT_4R_TAP",
+        "SEC_8R": "NFB_FB_IN",
+        "SEC_16R": "OT_16R_TAP"
+      },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": [
+        "Z_aa=4k, R_PRI1=R_PRI2=70R, L_PRI1=L_PRI2=15H, R_CORE=100k, R_SEC=0.4R, 2n=sqrt(4000/Z_tap) are unprinted electrical parameters isolated in uncertain_parameters."
+      ]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "IMP PCB",
+      "refdes": "QC5",
+      "kind": "connector",
+      "value": "FASTON_OT_BLACK",
+      "nets": { "1": "SPK_COMMON" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "IMP PCB",
+      "refdes": "QC6",
+      "kind": "connector",
+      "value": "FASTON_TO_JACK_QC2",
+      "nets": { "1": "SPK_COMMON" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "IMP PCB",
+      "refdes": "SW1",
+      "kind": "switch",
+      "value": "IMPEDANCE_SELECTOR_2P3T",
+      "nets": {
+        "1": "OT_16R_TAP",
+        "2": "SPK_OUT",
+        "3": "NFB_FB_IN",
+        "4": "NC_IMP_SW1_4",
+        "5": "OT_4R_TAP",
+        "6": "SPK_OUT",
+        "7": "NC_IMP_SW1_7",
+        "8": "NC_IMP_SW1_8"
+      },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["FB.1 is hardwired directly to GRN 8R tap (pin 3) regardless of SW1 position."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "IMP PCB",
+      "refdes": "FB",
+      "kind": "connector",
+      "value": "HEADER_2_TO_POWER_CN2",
+      "nets": { "1": "NFB_FB_IN", "2": "NC_IMP_FB_2" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["FB.1 connects to GRN 8R tap; FB.2 drawn open on IMP PCB (CN2.2 is AGND on POWER PCB)."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "IMP PCB",
+      "refdes": "OUT",
+      "kind": "connector",
+      "value": "FASTON_OUT_TO_JACK_QC1",
+      "nets": { "1": "SPK_OUT" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "JACK PCB",
+      "refdes": "QC1",
+      "kind": "connector",
+      "value": "FASTON_FROM_IMP_OUT",
+      "nets": { "1": "SPK_OUT" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "D8", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "JACK PCB",
+      "refdes": "QC2",
+      "kind": "connector",
+      "value": "FASTON_FROM_IMP_QC6",
+      "nets": { "1": "SPK_COMMON" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C8", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "JACK PCB",
+      "refdes": "J3",
+      "kind": "jack",
+      "value": "SPEAKER_MAIN_1_4_INCH",
+      "nets": { "TIP": "SPK_OUT", "SLEEVE": "SPK_COMMON", "SHUNT_RING": "CHASSIS_GND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C8", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "JACK PCB",
+      "refdes": "J2",
+      "kind": "jack",
+      "value": "SPEAKER_EXT_1_4_INCH",
+      "nets": { "TIP": "SPK_OUT", "SLEEVE": "SPK_COMMON", "SHUNT_RING": "CHASSIS_GND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C8", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "JACK PCB",
+      "refdes": "C2",
+      "kind": "capacitor",
+      "value": "0.1/100V",
+      "rating": "100V",
+      "nets": { "1": "SPK_COMMON", "2": "CHASSIS_GND" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C8", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "JACK PCB",
+      "refdes": "CN3",
+      "kind": "connector",
+      "value": "HEADER_2_FROM_POWER_CN3",
+      "nets": { "1": "PWR_12V", "2": "JACK_RL1_COIL_NEG" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C8", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "JACK PCB",
+      "refdes": "D1",
+      "kind": "diode",
+      "value": "1N4007",
+      "nets": { "K": "PWR_12V", "A": "JACK_RL1_COIL_NEG" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C8", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "JACK PCB",
+      "refdes": "C3",
+      "kind": "capacitor",
+      "value": "1u/50V",
+      "rating": "50V",
+      "nets": { "pos": "PWR_12V", "neg": "JACK_RL1_COIL_NEG" },
+      "provenance": { "source_id": "TWEAKER40-POWER", "grid": "C8", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "JACK PCB",
+      "refdes": "RL1",
+      "kind": "relay",
+      "value": "RELAY_DPDT_SPK_PROTECT",
+      "nets": {
+        "COIL_POS": "PWR_12V",
+        "COIL_NEG": "JACK_RL1_COIL_NEG",
+        "2L": "SPK_COMMON",
+        "3L": "NC_JACK_RL1_3L",
+        "4L": "NC_JACK_RL1_4L",
+        "2R": "NC_JACK_RL1_2R",
+        "3R": "NC_JACK_RL1_3R",
+        "4R": "NC_JACK_RL1_4R"
+      },
+      "provenance": {
+        "source_id": "TWEAKER40-POWER",
+        "grid": "C8",
+        "legibility": "clear",
+        "status": "schematic_anomaly",
+        "notes": "Only 2L (SPK_COMMON / QC2) is wired on the contact side in power.pdf."
+      },
+      "uncertainties": ["See anomaly_resolutions.JACK_RL1_contact_wiring."]
+    }
+  ],
+  "switch_truth_tables": [
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "POWER PCB",
+      "refdes": "RL2",
+      "control_name": "POWER VINTAGE/MODERN (NFB & PRESENCE/RESONANCE)",
+      "actuator_type": "relay_coil",
+      "states": [
+        {
+          "state_name": "VINTAGE",
+          "condition": "coil_deenergized (COM 3 <-> NC 2)",
+          "closed_pin_pairs": [["3T", "2T"], ["3B", "2B"]],
+          "electrical_effect": "Shorts R25||C22 via 3B-2B (R_RL2_BOT=1m) so NFB feeds R26||C23 + R42 + C43 into PI_NFB; leaves 3T-4T open (R_RL2_TOP=1T) so R34 (47K) remains in series with R41 (2K7) + C42 (0.1u) to AGND."
+        },
+        {
+          "state_name": "MODERN",
+          "condition": "coil_energized (COM 3 <-> NO 4)",
+          "closed_pin_pairs": [["3T", "4T"], ["3B", "4B"]],
+          "electrical_effect": "Opens 3B-2B (R_RL2_BOT=1T) inserting R25||C22 into series NFB path and shorts R34 (47K) to AGND via 3T-4T (R_RL2_TOP=1m) leaving R41 (2K7) + C42 (0.1u) to AGND. Literal schematic also closes 3B-4B across R26||C23; see anomaly_resolutions.PWR_RL2_nfb_spdt_vs_shunt."
+        }
+      ],
+      "uncertainties": ["Wave 4 2-switch model toggles R_RL2_BOT (across R25||C22) and R_RL2_TOP (across R34) while keeping R26||C23 in series."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "IMP PCB",
+      "refdes": "SW1",
+      "control_name": "SPEAKER IMPEDANCE SELECTOR (4R / 8R / 16R)",
+      "actuator_type": "manual_switch",
+      "states": [
+        {
+          "state_name": "16R",
+          "condition": "slider_up (ORG 16R)",
+          "closed_pin_pairs": [["1", "2"], ["8", "7"]],
+          "electrical_effect": "Connects OT 16R tap (2n=15.8113883) to SPK_OUT; FB.1 remains connected to 8R tap."
+        },
+        {
+          "state_name": "8R",
+          "condition": "slider_center (GRN 8R, default)",
+          "closed_pin_pairs": [["2", "3"], ["7", "6"]],
+          "electrical_effect": "Connects OT 8R tap (2n=22.3606798) to SPK_OUT (shared with FB.1)."
+        },
+        {
+          "state_name": "4R",
+          "condition": "slider_down (YEL 4R)",
+          "closed_pin_pairs": [["3", "4"], ["6", "5"]],
+          "electrical_effect": "Connects OT 4R tap (2n=31.6227766) via pin 6-5 to SPK_OUT; FB.1 remains connected to 8R tap."
+        }
+      ],
+      "uncertainties": ["OT turns ratios are unprinted on power.pdf and derived from nominal Z_aa = 4000 Ohm."]
+    },
+    {
+      "sheet": "TWEAKER40-POWER",
+      "board": "JACK PCB",
+      "refdes": "RL1",
+      "control_name": "SPEAKER OUTPUT PROTECTION RELAY",
+      "actuator_type": "relay_coil",
+      "states": [
+        {
+          "state_name": "DEENERGIZED",
+          "condition": "coil_deenergized (standby/mute)",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]],
+          "electrical_effect": "Schematic shows only 2L connected (QC2); intended mute opens speaker return."
+        },
+        {
+          "state_name": "ENERGIZED",
+          "condition": "coil_energized (active)",
+          "closed_pin_pairs": [["3L", "4L"], ["3R", "4R"]],
+          "electrical_effect": "Nominal operating state assumes continuous SPK_COMMON return to J3/J2."
+        }
+      ],
+      "uncertainties": ["See anomaly_resolutions.JACK_RL1_contact_wiring."]
+    }
+  ]
+}

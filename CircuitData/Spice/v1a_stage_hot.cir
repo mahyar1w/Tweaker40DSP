@@ -1,0 +1,64 @@
+* Tweaker 40 Wave 2 Reference Netlist: V1A Stage - HOT mode (RL3 de-energized)
+* Sheet: TWEAKER40-PRE (PRE1 PCB, grid D4-D7)
+* Supply operating-point parameter: B_PLUS_MAIN = 325.0 V (from TWEAKER44-PT / PRE1 dropper chain)
+* Downstream idealization: R33 (470k) terminated to AGND (0) as Wave 2 single-stage load
+* Anomaly mode (RL3_clean_hot = HOT):
+*   - R24 (150k) grid shunt open (RL3 3L-2L to NC -> R_RL3_3L2L = 1T)
+*   - C30 (0.68u) cathode bypass grounded to AGND across R18 (56k) (RL3 3R-2R closed -> R_RL3_3R2R = 1m)
+
+.subckt TRIODE_12AX7_KOREN P G K PARAMS: MU=100.0 EX=1.4 KG1=1060.0 KP=600.0 KVB=300.0 RGI=2000.0 VG0=0.2 GMIN=1e-12
+* Exact C-infinity smooth Koren 12AX7 equations matching INTERFACES.md (VG0 = vgkCutoff = 0.2 V)
+.func softplus(u) { (u > 40) ? u : ln(1 + exp(max(-60, min(40, u)))) }
+.func uval(vpk, vgk) { KP * (1.0/MU + vgk / sqrt(KVB + vpk*vpk)) }
+.func e1val(vpk, vgk) { (vpk / KP) * softplus(uval(vpk, vgk)) }
+.func e1pos(vpk, vgk) { 0.5 * (e1val(vpk, vgk) + sqrt(e1val(vpk, vgk)*e1val(vpk, vgk) + 1e-14)) }
+.func vgpos(vgk) { 0.5 * ((vgk - VG0) + sqrt((vgk - VG0)*(vgk - VG0) + 1e-12)) }
+Bp P K I = (2.0 / KG1) * pwr(e1pos(V(P,K), V(G,K)), EX) + GMIN * V(P,K)
+Bg G K I = (1.0 / RGI) * pwr(vgpos(V(G,K)), 1.5) + GMIN * V(G,K)
+.ends TRIODE_12AX7_KOREN
+
+* Supply & B+ decoupling (PRE1 PCB)
+V_BPLUS bplus_main 0 DC 325.0
+R43 bplus_main bplus_v1 4.7k
+C44 bplus_v1 0 10u
+
+* V1A plate load & RF bypass
+R45 bplus_v1 v1a_plate 100k
+C47 bplus_v1 v1a_plate 470p
+
+* V1A cathode bias & RL3 HOT bypass (3R-2R closed: 1m shunt across R18=56k)
+R38 v1a_cathode 0 2.7k
+C30 v1a_cathode v1a_cathode_bypass 0.68u
+R18 v1a_cathode_bypass 0 56k
+R_RL3_3R2R v1a_cathode_bypass 0 1m
+
+* V1A grid input & RL3 HOT state (R24=150k open via RL3 3L-2L to NC)
+Vin in_src 0 DC 0 AC 1 SIN(0 0.5 1k)
+R25 in_src v1a_grid_mid 10k
+R24 v1a_grid_mid rl3_3l 150k
+R_RL3_3L2L rl3_3l 0 1T
+R31 v1a_grid_mid v1a_grid 10k
+
+* V-1 first triode section (pins: P=6, G=7, K=8)
+XV1A v1a_plate v1a_grid v1a_cathode TRIODE_12AX7_KOREN
+
+* Output coupling & Wave 2 R33 load to AGND
+C45 v1a_plate v1a_out 0.022u
+R33 v1a_out 0 470k
+
+.control
+set noaskquit
+op
+print v(bplus_v1) v(v1a_plate) v(v1a_cathode) v(v1a_grid) v(v1a_out)
+ac dec 20 20 20k
+meas ac gain_80hz find vdb(v1a_out) at=80
+meas ac gain_180hz find vdb(v1a_out) at=180
+meas ac gain_1khz find vdb(v1a_out) at=1000
+meas ac gain_4khz find vdb(v1a_out) at=4000
+meas ac gain_10khz find vdb(v1a_out) at=10000
+tran 20u 4m
+meas tran vout_max max v(v1a_out) from=2m to=4m
+meas tran vout_min min v(v1a_out) from=2m to=4m
+quit
+.endc
+.end

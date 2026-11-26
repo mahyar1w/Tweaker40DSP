@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tweaker40dsp.local/schemas/circuit_data_v1.json",
+  "title": "Tweaker40DSP Schematic Provenance, Netlist & Switch Truth-Table Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "circuit_name",
+    "scope",
+    "provenance",
+    "external_terminals",
+    "components",
+    "switch_truth_tables"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "circuit_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "immutable_values_policy"],
+      "properties": {
+        "immutable_values_policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "path",
+              "sheet_id",
+              "pdf_title",
+              "revision_or_date",
+              "page"
+            ],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "path": { "type": "string", "minLength": 1 },
+              "sheet_id": { "type": "string", "minLength": 1 },
+              "pdf_title": { "type": "string", "minLength": 1 },
+              "revision_or_date": { "type": "string", "minLength": 1 },
+              "page": { "type": "string", "minLength": 1 },
+              "notes": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "external_terminals": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "description"],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "external_terminal",
+              "power_rail",
+              "ground",
+              "nc",
+              "schematic_unconnected"
+            ]
+          },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sheet",
+          "board",
+          "refdes",
+          "kind",
+          "value",
+          "nets",
+          "provenance",
+          "uncertainties"
+        ],
+        "properties": {
+          "sheet": { "type": "string", "minLength": 1 },
+          "board": { "type": "string", "minLength": 1 },
+          "refdes": { "type": "string", "minLength": 1 },
+          "sub_unit": { "type": "string", "minLength": 1 },
+          "aliases": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "jack",
+              "resistor",
+              "capacitor",
+              "diode",
+              "jfet",
+              "mosfet",
+              "bjt",
+              "triode",
+              "pentode",
+              "opamp",
+              "potentiometer",
+              "switch",
+              "relay",
+              "connector",
+              "led",
+              "transformer",
+              "fuse",
+              "test_point"
+            ]
+          },
+          "value": { "type": "string", "minLength": 1 },
+          "taper": { "type": "string", "minLength": 1 },
+          "rating": { "type": "string", "minLength": 1 },
+          "nets": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": { "type": "string", "minLength": 1 }
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source_id", "grid", "legibility", "status"],
+            "properties": {
+              "source_id": { "type": "string", "minLength": 1 },
+              "grid": { "type": "string", "pattern": "^[A-D][1-8]$" },
+              "legibility": {
+                "type": "string",
+                "enum": ["clear", "partial", "illegible", "ambiguous"]
+              },
+              "status": {
+                "type": "string",
+                "enum": ["transcribed", "not_populated", "schematic_anomaly"]
+              },
+              "notes": { "type": "string" }
+            }
+          },
+          "uncertainties": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "switch_truth_tables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sheet",
+          "board",
+          "refdes",
+          "control_name",
+          "actuator_type",
+          "states",
+          "uncertainties"
+        ],
+        "properties": {
+          "sheet": { "type": "string", "minLength": 1 },
+          "board": { "type": "string", "minLength": 1 },
+          "refdes": { "type": "string", "minLength": 1 },
+          "control_name": { "type": "string", "minLength": 1 },
+          "actuator_type": {
+            "type": "string",
+            "enum": ["manual_switch", "relay_coil"]
+          },
+          "states": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state_name",
+                "condition",
+                "closed_pin_pairs",
+                "electrical_effect"
+              ],
+              "properties": {
+                "state_name": { "type": "string", "minLength": 1 },
+                "condition": { "type": "string", "minLength": 1 },
+                "closed_pin_pairs": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": { "type": "string", "minLength": 1 }
+                  }
+                },
+                "electrical_effect": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "uncertainties": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "operating_point_parameters": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "unit",
+          "node",
+          "classification",
+          "source_basis",
+          "notes"
+        ],
+        "properties": {
+          "value": { "type": "number" },
+          "unit": { "type": "string", "minLength": 1 },
+          "node": { "type": "string", "minLength": 1 },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "supply_operating_point_parameter",
+              "calibration_parameter"
+            ]
+          },
+          "source_basis": { "type": "string", "minLength": 1 },
+          "notes": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "anomaly_resolutions": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sheet",
+          "board",
+          "refdes",
+          "description",
+          "default_audit_mode",
+          "modes"
+        ],
+        "properties": {
+          "sheet": { "type": "string", "minLength": 1 },
+          "board": { "type": "string", "minLength": 1 },
+          "refdes": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "default_audit_mode": { "type": "string", "minLength": 1 },
+          "modes": {
+            "type": "object",
+            "minProperties": 2,
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["summary", "electrical_effect"],
+              "properties": {
+                "summary": { "type": "string", "minLength": 1 },
+                "electrical_effect": { "type": "string", "minLength": 1 },
+                "closed_pin_pairs": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": { "type": "string", "minLength": 1 }
+                  }
+                },
+                "notes": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "idealizations": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "uncertain_parameters": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "unit",
+          "classification",
+          "source_basis",
+          "notes"
+        ],
+        "properties": {
+          "value": { "type": "number" },
+          "unit": { "type": "string", "minLength": 1 },
+          "node": { "type": "string", "minLength": 1 },
+          "component_ref": { "type": "string", "minLength": 1 },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "supply_operating_point_parameter",
+              "calibration_parameter",
+              "unprinted_transformer_parameter"
+            ]
+          },
+          "source_basis": { "type": "string", "minLength": 1 },
+          "notes": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

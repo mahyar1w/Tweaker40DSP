@@ -1,0 +1,2494 @@
+{
+  "schema_version": "1.0.0",
+  "circuit_name": "Egnater Tweaker 40 - Full Preamp Signal Path & Switching (TWEAKER40-PRE)",
+  "scope": "Complete TWEAKER40-PRE (1/2, 2011.05.20) preamp signal path and switching transcription across PRE1 PCB (J1, Q2/Q3 cascode, CH1/CH2 input & gain networks, RL5/RL4/RL3/RL2/RL1, SW1..SW8, V-1 V1A+V1B, USA/AC/BRIT tone stack, CH1/CH2 Master VR7/VR6, CN1/CN2/CN3/CN5/CN9/CN10/CN9A/CN9B) and PRE2 PCB (CN1/CN2/CN3/CN4/CN5/CN6/CN7, Q1/Q2, SW1..SW4, RL1, IC1A/IC1B NE5532N active mid-cut EQ).",
+  "provenance": {
+    "immutable_values_policy": "All component values, refdes, and printed connections reflect exact symbols on TWEAKER40-PRE (PRE1 PCB and PRE2 PCB), qualified by (sheet, board, refdes). Schematic anomalies, unpopulated parts, and supply operating-point parameters are isolated explicitly without altering printed schematic data.",
+    "sources": [
+      {
+        "id": "TWEAKER40-PRE",
+        "path": "References/Schematics/preamp.pdf",
+        "sheet_id": "TWEAKER40-PRE",
+        "pdf_title": "Protel Schematic",
+        "revision_or_date": "2011.05.20 (PDF CreationDate 2011-07-25)",
+        "page": "1/2",
+        "notes": "Title block company HONGYUELECTROICS CO.,LTD (sic), drawn 冯信光; revision table blank. Inspected visually at 400-600 DPI across PRE1 PCB and PRE2 PCB."
+      },
+      {
+        "id": "TWEAKER44-PT",
+        "path": "References/Schematics/power_transformer_spec.pdf",
+        "sheet_id": "F2-001-06A / F2-001-11A",
+        "pdf_title": "Scanned 2-page PDF (Acrobat PDFMaker 10.0 for Word)",
+        "revision_or_date": "JUL.20.2011 (PDF CreationDate 2013-08-27)",
+        "page": "1-2/2",
+        "notes": "FEDERAL ELECTRONIC CO., LTD. P/N TWEAKER44-PT. HV winding #1 feeds PRE1 B+ dropper chain; used for nominal B_PLUS_MAIN = 325.0 V operating-point parameter."
+      }
+    ]
+  },
+  "operating_point_parameters": {
+    "B_PLUS_MAIN": {
+      "value": 325.0,
+      "unit": "V",
+      "node": "B_PLUS_MAIN",
+      "classification": "supply_operating_point_parameter",
+      "source_basis": "Nominal preamp B+ operating-point parameter from Wave 2 audit (TWEAKER44-PT HV #1 + PRE1 dropper chain ahead of R43 4K7/1W).",
+      "notes": "Not printed on TWEAKER40-PRE; isolated pending Wave 4 full PSU and 6L6 power-stage load validation."
+    },
+    "VCC_36V": {
+      "value": 36.0,
+      "unit": "V",
+      "node": "VCC_36V",
+      "classification": "supply_operating_point_parameter",
+      "source_basis": "Labelled '36VDC' on TWEAKER40-PRE PRE2 PCB CN5 pin 1 (FROM POWER CN1; regulated by POWER PCB U1 LM317HVT).",
+      "notes": "Single-supply positive rail for PRE2 IC1 (NE5532N pin 8, pin 4 = AGND)."
+    },
+    "VREF_18V": {
+      "value": 18.0,
+      "unit": "V",
+      "node": "VREF_18V",
+      "classification": "supply_operating_point_parameter",
+      "source_basis": "Labelled '18VDC' on TWEAKER40-PRE PRE2 PCB CN5 pin 2 (FROM POWER CN1; 2K2/2K2 mid-supply divider on POWER PCB).",
+      "notes": "Mid-supply bias reference for PRE2 IC1A (R21 470K) and IC1B (R16 470K), decoupled by C12 (10u/50V)."
+    }
+  },
+  "anomaly_resolutions": {
+    "C7_shunt": {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C7",
+      "description": "C7 is printed as 0.1/100V from IN_JACK_TIP to AGND (grid D1), forming a ~31.8 Hz low-pass filter with a 50 kOhm guitar pickup source (>20 dB treble loss at 1 kHz).",
+      "default_audit_mode": "omitted_np",
+      "modes": {
+        "schematic_literal": {
+          "summary": "C7 = 0.1uF populated from IN_JACK_TIP to AGND as drawn.",
+          "electrical_effect": "Shunts guitar input tip to AGND with 0.1uF, severely attenuating audio above ~32 Hz at high source impedance."
+        },
+        "omitted_np": {
+          "summary": "C7 treated as unpopulated/open (NP) at J1 tip.",
+          "electrical_effect": "Preserves full guitar audio bandwidth into C15 (0.1/250V) and Q2/Q3 cascode input buffer pending hardware verification."
+        }
+      }
+    },
+    "RL5_channel_bridge": {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL5",
+      "description": "RL5 (grid D3) has IN_BUF_OUT on 2L and AGND on 3L, while CH1_IN (2R), R17/RL5_3R (3R), and CH2_IN (4R) are on the opposite pole with no inter-pole jumper drawn on TWEAKER40-PRE.",
+      "default_audit_mode": "functional_bridged",
+      "modes": {
+        "schematic_literal": {
+          "summary": "IN_BUF_OUT on 2L isolated from 2R/4R as drawn.",
+          "electrical_effect": "No signal reaches CH1_IN or CH2_IN; in STATE_NC (3L-2L), IN_BUF_OUT is shorted directly to AGND.",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]]
+        },
+        "functional_bridged": {
+          "summary": "IN_BUF_OUT routed functionally to CH1_IN (CH1) or CH2_IN (CH2) without AGND short.",
+          "electrical_effect": "Delivers Q2/Q3 cascode buffer output across C39 (0.022u) into the selected channel passive network (C2 for CH1, C16 for CH2)."
+        }
+      }
+    },
+    "RL4_gain_select": {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL4",
+      "description": "RL4 (grid D4) left-pole wiper contacts (2L=VR1 CH2 GAIN, 4L=VR2 CH1 GAIN) are inverted relative to right-pole channel LEDs (2R=CN9 GREEN/CH1, 4R=CN10 RED/CH2) and RL5/RL1.",
+      "default_audit_mode": "CH1_VR2",
+      "modes": {
+        "CH1_VR2": {
+          "summary": "Selects CH1 gain wiper VR2 (4L -> 3L) into GAIN_SEL_OUT / R25.",
+          "electrical_effect": "Routes CH1_GAIN_WIPER (VR2 05A1M + SW4 BRIGHT/C12) to R25 (10K), matching CH1_IN and GREEN LED.",
+          "closed_pin_pairs": [["4L", "3L"]]
+        },
+        "CH2_VR1": {
+          "summary": "Selects CH2 gain wiper VR1 (2L -> 3L) into GAIN_SEL_OUT / R25.",
+          "electrical_effect": "Routes CH2_GAIN_WIPER (VR1 05A1M + SW2 BRIGHT/C6) to R25 (10K), matching CH2_IN and RED LED.",
+          "closed_pin_pairs": [["2L", "3L"]]
+        }
+      }
+    },
+    "RL3_clean_hot": {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL3",
+      "description": "RL3 (grid D5) switches R24 (150K) grid attenuation and C30 (0.68u) / R18 (56K) cathode bypass; coil negative (NC_RL3_COIL_NEG) has no drawn driver on TWEAKER40-PRE.",
+      "default_audit_mode": "HOT",
+      "modes": {
+        "HOT": {
+          "summary": "R24 = 150K open (3L-2L to NC_RL3_2L); C30 = 0.68uF cathode bypass grounded to AGND (3R-2R).",
+          "electrical_effect": "Full unattenuated grid drive through R25 (10K) + R31 (10K) and full AC cathode bypass across R38 (2K7) via C30 (0.68uF).",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]]
+        },
+        "CLEAN": {
+          "summary": "R24 = 150K grounded to AGND (3L-4L-4R-3R); C30 = 0.68uF in series with R18 = 56K to AGND.",
+          "electrical_effect": "Attenuates grid drive via R24 (150K) shunt to AGND and raises cathode bypass floor via R18 (56K).",
+          "closed_pin_pairs": [["3L", "4L"], ["3R", "4R"]]
+        }
+      }
+    },
+    "RL2_v1b_clean_hot": {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL2",
+      "description": "RL2 (grid D6) has AGND on 3L (2L/4L NC) and R27 (220K) on 2R / R20 (4M7) on 4R (3R NC), with no 3L-to-3R jumper drawn on TWEAKER40-PRE.",
+      "default_audit_mode": "HOT",
+      "modes": {
+        "schematic_literal": {
+          "summary": "3L (AGND) isolated from 3R (open) as drawn.",
+          "electrical_effect": "Neither R27 (220K) nor R20 (4M7) connects to AGND; V1B_GRID sees only R26 (470K) to AGND.",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]]
+        },
+        "CLEAN": {
+          "summary": "Functional 3L-3R bridge with coil de-energized (3R-2R -> R27 = 220K to AGND).",
+          "electrical_effect": "Places R27 (220K) in parallel with R26 (470K) to AGND (~149.9K), forming a -12.3 dB divider with R33 (470K) into V1B_GRID.",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]]
+        },
+        "HOT": {
+          "summary": "Functional 3L-3R bridge with coil energized via PRE2 Q2/Q1 (3R-4R -> R20 = 4M7 to AGND).",
+          "electrical_effect": "Places R20 (4M7) in parallel with R26 (470K) to AGND (~427.3K), giving -6.4 dB into V1B_GRID (+5.9 dB hotter than CLEAN).",
+          "closed_pin_pairs": [["3L", "4L"], ["3R", "4R"]]
+        }
+      }
+    },
+    "PRE1_RL1_master_bridge": {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL1",
+      "description": "PRE1 RL1 (grid C6) has VR7 (CH1 MASTER) on 2L and VR6 (CH2 MASTER) on 4L with 3L NC, while PRE1_MASTER_OUT (R3 1M / CN2.1) is on 3R with 2R/4R NC and no 3L-3R bridge drawn; coil negative is labelled WH1A (not WH1B).",
+      "default_audit_mode": "CH1_VR7",
+      "modes": {
+        "schematic_literal": {
+          "summary": "Left pole (2L/4L) isolated from right pole (3R = PRE1_MASTER_OUT) as drawn.",
+          "electrical_effect": "Neither VR7 nor VR6 reaches R3/CN2.1; PRE1_MASTER_OUT floats at AGND via R3 (1M).",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]]
+        },
+        "CH1_VR7": {
+          "summary": "Functional 3L-3R bridge with coil de-energized (2L -> 3L/3R -> PRE1_MASTER_OUT).",
+          "electrical_effect": "Routes VR7 (CH1 MASTER 05A1M) wiper to R3 (1M) and CN2.1 -> PRE2 CN4.1.",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]]
+        },
+        "CH2_VR6": {
+          "summary": "Functional 3L-3R bridge with coil energized (4L -> 3L/3R -> PRE1_MASTER_OUT).",
+          "electrical_effect": "Routes VR6 (CH2 MASTER 05A1M) wiper to R3 (1M) and CN2.1 -> PRE2 CN4.1.",
+          "closed_pin_pairs": [["3L", "4L"], ["3R", "4R"]]
+        }
+      }
+    },
+    "PRE2_CN4_wiring": {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "CN4",
+      "description": "Wave 1 inventory noted PRE2 CN4 (FROM PRE1 CN2) pins 1-2 as unconnected; 600 DPI inspection of TWEAKER40-PRE grid A3 confirms CN4.1 connects to PRE2 RL1 (2L and 4R) and CN4.2 connects to AGND.",
+      "default_audit_mode": "connected_verified",
+      "modes": {
+        "connected_verified": {
+          "summary": "CN4.1 = PRE1_MASTER_OUT (to PRE2 RL1 2L/4R) and CN4.2 = AGND as verified at 600 DPI.",
+          "electrical_effect": "Completes the preamp audio link from PRE1 CN2 (VR7/VR6 Master) into PRE2 RL1 and IC1A/IC1B active EQ."
+        },
+        "isolated_inventory_note": {
+          "summary": "Legacy Wave 1 inventory reading treating CN4 pins 1-2 as open stubs.",
+          "electrical_effect": "Disconnects PRE1 Master output from PRE2 RL1/EQ input; retained only for traceability against Wave 1 INVENTORY.md."
+        }
+      }
+    },
+    "PRE2_RL1_coil_drive": {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "RL1",
+      "description": "On PRE2 PCB (grid A1-A2), Q1 collector (driven by SW1/SW3 CLEAN/HOT) wires to PRE2 RL1 coil negative, whereas Q2 collector (driven by SW2/SW4 MID) wires to CN2.3 -> PRE1 CN5.3 -> PRE1 RL2 coil negative (crossed relative to switch labels).",
+      "default_audit_mode": "functional_mid_cut_active",
+      "modes": {
+        "schematic_literal_q1_clean_hot": {
+          "summary": "PRE2 RL1 coil energized by Q1 (SW1/SW3 CLEAN/HOT) as literally wired on PRE2 PCB.",
+          "electrical_effect": "SW1/SW3 HOT engages PRE2 IC1A/IC1B mid-cut EQ while SW2/SW4 MID CUT engages PRE1 RL2 (V1B HOT).",
+          "closed_pin_pairs": [["3L", "4L"], ["3R", "4R"]]
+        },
+        "functional_mid_cut_active": {
+          "summary": "PRE2 RL1 energized in MID CUT mode (3L-4L, 3R-4R) to insert IC1A/IC1B active EQ.",
+          "electrical_effect": "Routes PRE1_MASTER_OUT through R18->IC1A->Bridged-T->IC1B->C2/C7/R14->PRE2_OUT.",
+          "closed_pin_pairs": [["3L", "4L"], ["3R", "4R"]]
+        },
+        "functional_vintage_bypass": {
+          "summary": "PRE2 RL1 de-energized in NORMAL mode (3L-2L, 3R-2R) bypassing IC1A/IC1B.",
+          "electrical_effect": "Routes PRE1_MASTER_OUT directly to PRE2_OUT (CN3.1) and grounds R18 EQ input via CN3.2 (AGND).",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]]
+        }
+      }
+    }
+  },
+  "idealizations": [
+    "PRE1 CN2 <-> PRE2 CN4, PRE1 CN5 <-> PRE2 CN2, and PRE1 CN9A <-> CN9B board-to-board / inter-stage connectors are joined onto shared continuous electrical nets (PRE1_MASTER_OUT, RL4_2R_GREEN, RL4_4R_RED, RL2_COIL_NEG, PLUS_12V, TS_IN) across TWEAKER40-PRE.",
+    "Off-sheet power rails B_PLUS_MAIN (325.0 V), VCC_36V (36.0 V), and VREF_18V (18.0 V) are represented as explicit supply operating-point parameters pending Wave 4 POWER PCB integration.",
+    "PRE1 PSU rectifier/regulator components (F1-F4, DB1, LM350T, D8-D11, C29/C32/C37, R41/R44, fan/pilot connectors CN6-CN8) and spare/off-board terminal hardware are omitted from the preamp signal-path netlist (already inventoried in Docs/Schematic/INVENTORY.md)."
+  ],
+  "external_terminals": {
+    "AGND": {
+      "role": "ground",
+      "description": "Analog signal ground bus (AGND triangle symbol) across PRE1 PCB and PRE2 PCB."
+    },
+    "GND_CHASSIS": {
+      "role": "ground",
+      "description": "Chassis/earth ground (3-diagonal-line symbol) at J1 sleeve, linked to AGND via C1."
+    },
+    "GND_HEATER_4BAR": {
+      "role": "ground",
+      "description": "4-bar ground symbol at V-1 pin 4 filament return and CN9/CN10 LED returns."
+    },
+    "PLUS_12V": {
+      "role": "power_rail",
+      "description": "Regulated +12V DC rail from off-board LM350T (nominal ~12.71V), shared with PRE2 CN2.4."
+    },
+    "B_PLUS_MAIN": {
+      "role": "power_rail",
+      "description": "Main filtered B+ node feeding R43 (4K7/1W) toward V-1 stage (nominal 325.0 V)."
+    },
+    "VCC_36V": {
+      "role": "power_rail",
+      "description": "36VDC op-amp positive rail entering PRE2 CN5.1 (FROM POWER CN1.1) to IC1 pin 8 and C10."
+    },
+    "VREF_18V": {
+      "role": "power_rail",
+      "description": "18VDC mid-supply bias rail entering PRE2 CN5.2 (FROM POWER CN1.2) to R21, R16, and C12."
+    },
+    "SW1_COM_2": {
+      "role": "external_terminal",
+      "description": "PRE1 CN1.3 (TO JACK CN2) channel-select footswitch common line from SW1 pins 2A/2B."
+    },
+    "SW1_NO_3": {
+      "role": "external_terminal",
+      "description": "PRE1 CN1.2 (TO JACK CN2) channel-select footswitch switched line from SW1 pins 3A/3B."
+    },
+    "CN3_1_POWER_RL2_DRIVE": {
+      "role": "external_terminal",
+      "description": "PRE1 CN3.1 (TO POWER CN8.1) driven by Q1 collector for power-amp VINTAGE/MODERN relay RL2."
+    },
+    "CN3_2_CH1_VINT_MOD": {
+      "role": "external_terminal",
+      "description": "PRE1 CN3.2 (TO POWER CN8.2) RON channel-active sense input to SW8 (CH1 VINT/MOD)."
+    },
+    "CN3_3_CH2_VINT_MOD": {
+      "role": "external_terminal",
+      "description": "PRE1 CN3.3 (TO POWER CN8.3) LON channel-active sense input to SW7 (CH2 VINT/MOD)."
+    },
+    "CN3_4_VINT_MOD_RET": {
+      "role": "external_terminal",
+      "description": "PRE1 CN3.4 (TO POWER CN8.4) AGND return from POWER PCB CN8.4 for Q1/R7/SW7/SW8."
+    },
+    "RHY_ON": {
+      "role": "external_terminal",
+      "description": "PRE2 CN1.1 (TO POWER CN7.1) Rhythm/CH1 active sense feeding SW1 and SW2."
+    },
+    "LEAD_ON": {
+      "role": "external_terminal",
+      "description": "PRE2 CN1.2 (TO POWER CN7.2) Lead/CH2 active sense feeding SW3 and SW4."
+    },
+    "PRE2_OUT": {
+      "role": "external_terminal",
+      "description": "PRE2 CN3.1 (TO POWER CN5.1) final preamp output from PRE2 RL1.3L."
+    },
+    "PRE2_CN3_2_AGND": {
+      "role": "external_terminal",
+      "description": "PRE2 CN3.2 (TO POWER CN5.2) AGND return from POWER PCB CN5.2 wired to PRE2 RL1.2R."
+    },
+    "WH1A": {
+      "role": "schematic_unconnected",
+      "description": "PRE1 RL1 coil negative / D3 anode / C19 negative; distinct net label from WH1B on TWEAKER40-PRE."
+    },
+    "NC_RL3_COIL_NEG": {
+      "role": "schematic_unconnected",
+      "description": "PRE1 RL3 coil negative / D7 anode / C36 negative has no external driver net drawn on TWEAKER40-PRE."
+    },
+    "NC_SW1_1A": { "role": "nc", "description": "Unconnected upper-left contact on PRE1 SW1." },
+    "NC_SW1_1B": { "role": "nc", "description": "Unconnected lower-left contact on PRE1 SW1." },
+    "NC_RL5_4L": { "role": "nc", "description": "Unconnected lower-left contact on PRE1 RL5." },
+    "NC_SW5_3": { "role": "nc", "description": "Unconnected right contact on PRE1 SW5 (CH1 TIGHT)." },
+    "NC_SW4_1": { "role": "nc", "description": "Unconnected left contact on PRE1 SW4 (CH1 BRIGHT)." },
+    "NC_SW3_3": { "role": "nc", "description": "Unconnected right contact on PRE1 SW3 (CH2 TIGHT)." },
+    "NC_SW2_1": { "role": "nc", "description": "Unconnected left contact on PRE1 SW2 (CH2 BRIGHT)." },
+    "NC_RL3_2L": { "role": "nc", "description": "Unconnected upper-left contact on PRE1 RL3." },
+    "NC_V1_PIN9": { "role": "nc", "description": "V-1 12AX7 pin 9 heater center tap left unconnected." },
+    "NC_RL2_2L": { "role": "nc", "description": "Unconnected upper-left contact on PRE1 RL2." },
+    "NC_RL2_4L": { "role": "nc", "description": "Unconnected lower-left contact on PRE1 RL2." },
+    "NC_RL2_3R": { "role": "nc", "description": "Unconnected middle-right contact on PRE1 RL2." },
+    "NC_CN9A_2": { "role": "nc", "description": "Unconnected pin 2 on PRE1 CN9A." },
+    "NC_SW6_3R": { "role": "nc", "description": "Unconnected lower-right contact on PRE1 SW6 (USA/AC/BRIT)." },
+    "NC_PRE1_RL1_3L": { "role": "nc", "description": "Unconnected middle-left contact on PRE1 RL1." },
+    "NC_PRE1_RL1_2R": { "role": "nc", "description": "Unconnected upper-right contact on PRE1 RL1." },
+    "NC_PRE1_RL1_4R": { "role": "nc", "description": "Unconnected lower-right contact on PRE1 RL1." },
+    "NC_PRE2_SW2_3": { "role": "nc", "description": "Unconnected bottom contact on PRE2 SW2 (RHYTHM MID)." },
+    "NC_PRE2_SW4_3": { "role": "nc", "description": "Unconnected bottom contact on PRE2 SW4 (LEAD MID)." }
+  },
+  "components": [
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "CN1",
+      "kind": "connector",
+      "value": "HEADER_3_TO_JACK_CN2",
+      "nets": { "1": "WH1B", "2": "SW1_NO_3", "3": "SW1_COM_2" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D1", "legibility": "clear", "status": "transcribed", "notes": "Labeled TO JACK CN2" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW1",
+      "kind": "switch",
+      "value": "DPDT_CHANNEL_SELECT",
+      "nets": {
+        "1A": "NC_SW1_1A",
+        "2A": "SW1_COM_2",
+        "3A": "SW1_NO_3",
+        "1B": "NC_SW1_1B",
+        "2B": "SW1_COM_2",
+        "3B": "SW1_NO_3"
+      },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D1", "legibility": "clear", "status": "transcribed", "notes": "Labeled SHOWN OUT=CH1 CHANNEL SELECT" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "J1",
+      "kind": "jack",
+      "value": "1/4_INCH_SWITCHING_JACK",
+      "nets": {
+        "sleeve_earth": "GND_CHASSIS",
+        "tip": "IN_JACK_TIP",
+        "tip_shunt": "AGND",
+        "ring": "AGND",
+        "ring_shunt": "AGND",
+        "sleeve_internal": "AGND"
+      },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D1", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["Tip-shunt shorts IN_JACK_TIP to AGND when no 1/4-inch plug is inserted."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C1",
+      "kind": "capacitor",
+      "value": "0.1/100V",
+      "nets": { "1": "GND_CHASSIS", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D1", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R4",
+      "kind": "resistor",
+      "value": "4M7",
+      "nets": { "1": "IN_JACK_TIP", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D1", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C7",
+      "kind": "capacitor",
+      "value": "0.1/100V",
+      "nets": { "1": "IN_JACK_TIP", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D1", "legibility": "clear", "status": "schematic_anomaly" },
+      "uncertainties": ["C7 is explicitly printed as 0.1/100V shunting IN_JACK_TIP directly to AGND; flagged under anomaly_resolutions.C7_shunt."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C15",
+      "kind": "capacitor",
+      "value": "0.1/250V",
+      "nets": { "1": "IN_JACK_TIP", "2": "Q2_GATE_IN" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R19",
+      "kind": "resistor",
+      "value": "1M",
+      "nets": { "1": "Q2_GATE_IN", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R22",
+      "kind": "resistor",
+      "value": "10K",
+      "nets": { "1": "Q2_GATE_IN", "2": "Q2_GATE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "Q2",
+      "kind": "jfet",
+      "value": "2N5485",
+      "nets": { "G": "Q2_GATE", "D": "Q2_DRAIN_Q3_SOURCE", "S": "Q2_SOURCE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["Input stage is an active JFET-MOSFET cascode (Q2+Q3) preceding V-1."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R16",
+      "kind": "resistor",
+      "value": "1K5",
+      "nets": { "1": "Q2_SOURCE", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R15",
+      "kind": "resistor",
+      "value": "NP",
+      "nets": { "1": "Q2_SOURCE", "2": "R15_C18_NODE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "not_populated" },
+      "uncertainties": ["Marked NP (Not Populated) on schematic."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C18",
+      "kind": "capacitor",
+      "value": "NP",
+      "nets": { "1": "R15_C18_NODE", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "not_populated" },
+      "uncertainties": ["Marked NP (Not Populated) on schematic."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "Q3",
+      "kind": "mosfet",
+      "value": "IFR820",
+      "nets": { "G": "Q3_GATE", "D": "Q3_DRAIN", "S": "Q2_DRAIN_Q3_SOURCE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["Printed as 'IFR820' on TWEAKER40-PRE; likely a typo for IRF820 N-channel MOSFET."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "D4",
+      "kind": "diode",
+      "value": "12VZENER",
+      "nets": { "A": "AGND", "K": "Q3_GATE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C26",
+      "kind": "capacitor",
+      "value": "10u/50V",
+      "nets": { "+": "Q3_GATE", "-": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R34",
+      "kind": "resistor",
+      "value": "1M 1/4W",
+      "nets": { "1": "B_PLUS_Q3_BUF", "2": "Q3_GATE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C38",
+      "kind": "capacitor",
+      "value": "10u/450V",
+      "nets": { "+": "B_PLUS_Q3_BUF", "-": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R42",
+      "kind": "resistor",
+      "value": "2K2/1W",
+      "nets": { "1": "B_PLUS_V1", "2": "B_PLUS_Q3_BUF" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R39",
+      "kind": "resistor",
+      "value": "150K/1W",
+      "nets": { "1": "B_PLUS_Q3_BUF", "2": "Q3_DRAIN" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C48",
+      "kind": "capacitor",
+      "value": "100p/1kV",
+      "nets": { "1": "B_PLUS_Q3_BUF", "2": "Q3_DRAIN" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C39",
+      "kind": "capacitor",
+      "value": "0.022/400V",
+      "nets": { "1": "Q3_DRAIN", "2": "IN_BUF_OUT" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R23",
+      "kind": "resistor",
+      "value": "4M7",
+      "nets": { "1": "IN_BUF_OUT", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL5",
+      "kind": "relay",
+      "value": "RELAY_DPDT",
+      "nets": {
+        "coil_pos": "PLUS_12V",
+        "coil_neg": "WH1B",
+        "2L": "IN_BUF_OUT",
+        "3L": "AGND",
+        "4L": "NC_RL5_4L",
+        "2R": "CH1_IN",
+        "3R": "RL5_3R",
+        "4R": "CH2_IN"
+      },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "schematic_anomaly" },
+      "uncertainties": ["Schematic anomaly: IN_BUF_OUT on 2L and AGND on 3L are isolated from CH1_IN (2R) / CH2_IN (4R); see anomaly_resolutions.RL5_channel_bridge."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R1",
+      "kind": "resistor",
+      "value": "4M7",
+      "nets": { "1": "AGND", "2": "CH1_IN" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R17",
+      "kind": "resistor",
+      "value": "4M7",
+      "nets": { "1": "AGND", "2": "RL5_3R" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "D6",
+      "kind": "diode",
+      "value": "1N4007",
+      "nets": { "K": "PLUS_12V", "A": "WH1B" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C35",
+      "kind": "capacitor",
+      "value": "1u/50V",
+      "nets": { "+": "PLUS_12V", "-": "WH1B" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C2",
+      "kind": "capacitor",
+      "value": "0.001u",
+      "nets": { "1": "CH1_IN", "2": "CH1_TIGHT_MID" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C9",
+      "kind": "capacitor",
+      "value": "470p",
+      "nets": { "1": "CH1_TIGHT_MID", "2": "CH1_TIGHT_OUT" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW5",
+      "kind": "switch",
+      "value": "SPDT_CH1_TIGHT",
+      "nets": { "1": "CH1_TIGHT_MID", "2": "CH1_TIGHT_OUT", "3": "NC_SW5_3" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R12",
+      "kind": "resistor",
+      "value": "220K",
+      "nets": { "1": "CH1_TIGHT_OUT", "2": "CH1_BRIGHT_IN" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW4",
+      "kind": "switch",
+      "value": "SPDT_CH1_BRIGHT",
+      "nets": { "1": "NC_SW4_1", "2": "CH1_BRIGHT_IN", "3": "CH1_BRIGHT_SW" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R11",
+      "kind": "resistor",
+      "value": "10M",
+      "nets": { "1": "CH1_BRIGHT_IN", "2": "CH1_BRIGHT_SW" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C12",
+      "kind": "capacitor",
+      "value": "150p",
+      "nets": { "1": "CH1_BRIGHT_SW", "2": "CH1_GAIN_WIPER" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "VR2",
+      "kind": "potentiometer",
+      "value": "05A1M",
+      "taper": "A (Audio/Log)",
+      "nets": { "CW": "CH1_BRIGHT_IN", "WIPER": "CH1_GAIN_WIPER", "CCW": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "transcribed", "notes": "Labeled CH1 GAIN" },
+      "uncertainties": ["Exact alpha-pot taper law (e.g. 10% vs 15% log midpoint) is unmeasured."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C16",
+      "kind": "capacitor",
+      "value": "0.001u",
+      "nets": { "1": "CH2_IN", "2": "CH2_TIGHT_MID" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C8",
+      "kind": "capacitor",
+      "value": "470p",
+      "nets": { "1": "CH2_TIGHT_MID", "2": "CH2_TIGHT_OUT" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW3",
+      "kind": "switch",
+      "value": "SPDT_CH2_TIGHT",
+      "nets": { "1": "CH2_TIGHT_MID", "2": "CH2_TIGHT_OUT", "3": "NC_SW3_3" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R6",
+      "kind": "resistor",
+      "value": "220K",
+      "nets": { "1": "CH2_TIGHT_OUT", "2": "CH2_BRIGHT_IN" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW2",
+      "kind": "switch",
+      "value": "SPDT_CH2_BRIGHT",
+      "nets": { "1": "NC_SW2_1", "2": "CH2_BRIGHT_IN", "3": "CH2_BRIGHT_SW" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R8",
+      "kind": "resistor",
+      "value": "10M",
+      "nets": { "1": "CH2_BRIGHT_IN", "2": "CH2_BRIGHT_SW" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C6",
+      "kind": "capacitor",
+      "value": "150p",
+      "nets": { "1": "CH2_BRIGHT_SW", "2": "CH2_GAIN_WIPER" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "VR1",
+      "kind": "potentiometer",
+      "value": "05A1M",
+      "taper": "A (Audio/Log)",
+      "nets": { "CW": "CH2_BRIGHT_IN", "WIPER": "CH2_GAIN_WIPER", "CCW": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D3", "legibility": "clear", "status": "transcribed", "notes": "Labeled CH2 GAIN" },
+      "uncertainties": ["Exact alpha-pot taper law (e.g. 10% vs 15% log midpoint) is unmeasured."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL4",
+      "kind": "relay",
+      "value": "RELAY_DPDT",
+      "nets": {
+        "coil_pos": "PLUS_12V",
+        "coil_neg": "WH1B",
+        "2L": "CH2_GAIN_WIPER",
+        "3L": "GAIN_SEL_OUT",
+        "4L": "CH1_GAIN_WIPER",
+        "2R": "RL4_2R_GREEN",
+        "3R": "PLUS_12V",
+        "4R": "RL4_4R_RED"
+      },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "schematic_anomaly" },
+      "uncertainties": ["Left-pole channel routing (2L=VR1 CH2, 4L=VR2 CH1) is inverted relative to right-pole LEDs (2R=GREEN/CH1, 4R=RED/CH2); see anomaly_resolutions.RL4_gain_select."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R13",
+      "kind": "resistor",
+      "value": "1K5",
+      "nets": { "1": "RL4_2R_GREEN", "2": "PRE1_CN9_1" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "CN9",
+      "kind": "connector",
+      "value": "LED_GREEN_2PIN",
+      "nets": { "1": "PRE1_CN9_1", "2": "GND_HEATER_4BAR" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "transcribed", "notes": "Labeled LED GREEN (distinct from CN9A/CN9B)" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R14",
+      "kind": "resistor",
+      "value": "2K2",
+      "nets": { "1": "RL4_4R_RED", "2": "PRE1_CN10_1" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "CN10",
+      "kind": "connector",
+      "value": "LED_RED_2PIN",
+      "nets": { "1": "PRE1_CN10_1", "2": "GND_HEATER_4BAR" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "transcribed", "notes": "Labeled LED RED" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "CN5",
+      "kind": "connector",
+      "value": "HEADER_4_TO_PRE2_CN2",
+      "nets": { "1": "RL4_2R_GREEN", "2": "RL4_4R_RED", "3": "RL2_COIL_NEG", "4": "PLUS_12V" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "transcribed", "notes": "Labeled TO PRE2 CN2" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R21",
+      "kind": "resistor",
+      "value": "4M7",
+      "nets": { "1": "GAIN_SEL_OUT", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R25",
+      "kind": "resistor",
+      "value": "10K",
+      "nets": { "1": "GAIN_SEL_OUT", "2": "V1A_GRID_MID" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R24",
+      "kind": "resistor",
+      "value": "150K",
+      "nets": { "1": "V1A_GRID_MID", "2": "RL3_3L" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R31",
+      "kind": "resistor",
+      "value": "10K",
+      "nets": { "1": "V1A_GRID_MID", "2": "V1A_GRID" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL3",
+      "kind": "relay",
+      "value": "RELAY_DPDT",
+      "nets": {
+        "coil_pos": "PLUS_12V",
+        "coil_neg": "NC_RL3_COIL_NEG",
+        "2L": "NC_RL3_2L",
+        "3L": "RL3_3L",
+        "4L": "RL3_4LR",
+        "2R": "V1A_CATHODE_BYPASS",
+        "3R": "AGND",
+        "4R": "RL3_4LR"
+      },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D5", "legibility": "clear", "status": "schematic_anomaly" },
+      "uncertainties": ["RL3 coil negative (NC_RL3_COIL_NEG) has no external driver net wired on TWEAKER40-PRE."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "D7",
+      "kind": "diode",
+      "value": "1N4007",
+      "nets": { "K": "PLUS_12V", "A": "NC_RL3_COIL_NEG" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C36",
+      "kind": "capacitor",
+      "value": "1u/50V",
+      "nets": { "+": "PLUS_12V", "-": "NC_RL3_COIL_NEG" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R38",
+      "kind": "resistor",
+      "value": "2K7",
+      "nets": { "1": "V1A_CATHODE", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C30",
+      "kind": "capacitor",
+      "value": "0.68u/25V",
+      "nets": { "+": "V1A_CATHODE", "-": "V1A_CATHODE_BYPASS" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R18",
+      "kind": "resistor",
+      "value": "56K",
+      "nets": { "1": "V1A_CATHODE_BYPASS", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "V-1",
+      "sub_unit": "V1A (first triode stage: pins 6,7,8; heaters 4,5,9)",
+      "aliases": ["V1A"],
+      "kind": "triode",
+      "value": "12AX7",
+      "nets": {
+        "6": "V1A_PLATE",
+        "7": "V1A_GRID",
+        "8": "V1A_CATHODE",
+        "5": "PLUS_12V",
+        "4": "GND_HEATER_4BAR",
+        "9": "NC_V1_PIN9"
+      },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": [
+        "Schematic V-1 uses pins 6/7/8 for first stage and pins 1/2/3 for second stage.",
+        "Pin 4 returns to 4-bar ground (GND_HEATER_4BAR) rather than AGND triangle."
+      ]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "V-1",
+      "sub_unit": "V1B (second triode stage: pins 1,2,3)",
+      "aliases": ["V1B"],
+      "kind": "triode",
+      "value": "12AX7",
+      "nets": { "1": "V1B_PLATE", "2": "V1B_GRID", "3": "V1B_CATHODE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R45",
+      "kind": "resistor",
+      "value": "100K/1W",
+      "nets": { "1": "B_PLUS_V1", "2": "V1A_PLATE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C47",
+      "kind": "capacitor",
+      "value": "470p/1KV",
+      "nets": { "1": "B_PLUS_V1", "2": "V1A_PLATE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C44",
+      "kind": "capacitor",
+      "value": "10u/450V",
+      "nets": { "+": "B_PLUS_V1", "-": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R43",
+      "kind": "resistor",
+      "value": "4K7/1W",
+      "nets": { "1": "B_PLUS_MAIN", "2": "B_PLUS_V1" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C45",
+      "kind": "capacitor",
+      "value": "0.022/400V",
+      "nets": { "1": "V1A_PLATE", "2": "V1A_TO_V1B_COUPLING" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R33",
+      "kind": "resistor",
+      "value": "470K",
+      "nets": { "1": "V1A_TO_V1B_COUPLING", "2": "V1B_GRID" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C33",
+      "kind": "capacitor",
+      "value": "NO PART",
+      "nets": { "1": "V1A_TO_V1B_COUPLING", "2": "V1B_GRID" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "not_populated" },
+      "uncertainties": ["Marked NO PART on schematic; optional treble bypass across R33."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R26",
+      "kind": "resistor",
+      "value": "470K",
+      "nets": { "1": "V1B_GRID", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C23",
+      "kind": "capacitor",
+      "value": "470p/1KV",
+      "nets": { "1": "V1B_GRID", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R27",
+      "kind": "resistor",
+      "value": "220K",
+      "nets": { "1": "V1B_GRID", "2": "RL2_2R" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R20",
+      "kind": "resistor",
+      "value": "4M7",
+      "nets": { "1": "V1B_GRID", "2": "RL2_4R" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL2",
+      "kind": "relay",
+      "value": "RELAY_DPDT",
+      "nets": {
+        "coil_pos": "PLUS_12V",
+        "coil_neg": "RL2_COIL_NEG",
+        "2L": "NC_RL2_2L",
+        "3L": "AGND",
+        "4L": "NC_RL2_4L",
+        "2R": "RL2_2R",
+        "3R": "NC_RL2_3R",
+        "4R": "RL2_4R"
+      },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "schematic_anomaly" },
+      "uncertainties": ["Schematic anomaly: 3L (AGND) and 3R (NC) have no drawn cross-pole jumper to ground R27/R20; see anomaly_resolutions.RL2_v1b_clean_hot."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "D5",
+      "kind": "diode",
+      "value": "1N4007",
+      "nets": { "K": "PLUS_12V", "A": "RL2_COIL_NEG" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C27",
+      "kind": "capacitor",
+      "value": "1u/50V",
+      "nets": { "+": "PLUS_12V", "-": "RL2_COIL_NEG" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R40",
+      "kind": "resistor",
+      "value": "100K/1W",
+      "nets": { "1": "B_PLUS_V1", "2": "V1B_PLATE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C40",
+      "kind": "capacitor",
+      "value": "470p/1KV",
+      "nets": { "1": "B_PLUS_V1", "2": "V1B_PLATE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R28",
+      "kind": "resistor",
+      "value": "1K5",
+      "nets": { "1": "V1B_CATHODE", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C28",
+      "kind": "capacitor",
+      "value": "10u/50V",
+      "nets": { "+": "V1B_CATHODE", "-": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C34",
+      "kind": "capacitor",
+      "value": "0.1/400V",
+      "nets": { "1": "V1B_PLATE", "2": "TS_IN" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed", "notes": "Couples V1B_PLATE to V1B_OUT/TS_IN via CN9A->CN9B" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R29",
+      "kind": "resistor",
+      "value": "4M7",
+      "nets": { "1": "TS_IN", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "CN9A",
+      "kind": "connector",
+      "value": "HEADER_2_INTERSTAGE",
+      "nets": { "1": "TS_IN", "2": "NC_CN9A_2" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D7", "legibility": "clear", "status": "transcribed", "notes": "Mates with CN9B; shares CN9 prefix with CN9 LED GREEN" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "CN9B",
+      "kind": "connector",
+      "value": "HEADER_2_TONESTACK_IN",
+      "nets": { "1": "TS_IN", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R10",
+      "kind": "resistor",
+      "value": "56K",
+      "nets": { "1": "TS_IN", "2": "TS_SLOPE_MID" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R2",
+      "kind": "resistor",
+      "value": "33K",
+      "nets": { "1": "TS_SLOPE_MID", "2": "TS_LOW_NODE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C10",
+      "kind": "capacitor",
+      "value": "470p/1KV",
+      "nets": { "1": "TS_IN", "2": "TS_TREBLE_MID" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C5",
+      "kind": "capacitor",
+      "value": "180p/1KV",
+      "nets": { "1": "TS_TREBLE_MID", "2": "TS_TREBLE_OUT" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C11",
+      "kind": "capacitor",
+      "value": "560p/1KV",
+      "nets": { "1": "TS_TREBLE_MID", "2": "TS_C11_TOP" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R9",
+      "kind": "resistor",
+      "value": "10M",
+      "nets": { "1": "TS_C11_TOP", "2": "TS_TREBLE_OUT" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW6",
+      "kind": "switch",
+      "value": "2P3T_USA_AC_BRIT",
+      "nets": {
+        "1L": "TS_TREBLE_MID",
+        "2L": "TS_TREBLE_OUT",
+        "3L": "TS_C11_TOP",
+        "1R": "TS_SLOPE_MID",
+        "2R": "TS_IN",
+        "3R": "NC_SW6_3R"
+      },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D8", "legibility": "clear", "status": "transcribed", "notes": "Labeled USA/AC/BRIT; drawn in 1L-2L / 1R-2R (BRIT) position" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C3",
+      "kind": "capacitor",
+      "value": "0.022/400V",
+      "nets": { "1": "TS_LOW_NODE", "2": "TS_BASS_TOP" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C4",
+      "kind": "capacitor",
+      "value": "0.018/400V",
+      "nets": { "1": "TS_LOW_NODE", "2": "TS_MID_TOP" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "VR5",
+      "kind": "potentiometer",
+      "value": "B250K",
+      "taper": "B (Linear)",
+      "nets": { "CW": "TS_TREBLE_OUT", "WIPER": "TS_OUT", "CCW": "TS_BASS_TOP" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D7", "legibility": "clear", "status": "transcribed", "notes": "Tone stack TREBLE potentiometer" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "VR3",
+      "kind": "potentiometer",
+      "value": "05A1M",
+      "taper": "A (Audio/Log)",
+      "nets": { "CW": "TS_BASS_TOP", "WIPER": "TS_BASS_TOP", "CCW": "TS_MID_TOP" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D8", "legibility": "clear", "status": "transcribed", "notes": "Tone stack BASS rheostat (CW tied to WIPER)" },
+      "uncertainties": ["Exact alpha-pot taper law is unmeasured."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "VR4",
+      "kind": "potentiometer",
+      "value": "B25K",
+      "taper": "B (Linear)",
+      "nets": { "CW": "TS_MID_TOP", "WIPER": "TS_MID_TOP", "CCW": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "D8", "legibility": "clear", "status": "transcribed", "notes": "Tone stack MIDDLE rheostat (CW tied to WIPER)" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "VR7",
+      "kind": "potentiometer",
+      "value": "05A1M",
+      "taper": "A (Audio/Log)",
+      "nets": { "CW": "TS_OUT", "WIPER": "CH1_MASTER_WIPER", "CCW": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "C5", "legibility": "clear", "status": "transcribed", "notes": "Labeled CH1 MASTER" },
+      "uncertainties": ["Exact alpha-pot taper law is unmeasured."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "VR6",
+      "kind": "potentiometer",
+      "value": "05A1M",
+      "taper": "A (Audio/Log)",
+      "nets": { "CW": "TS_OUT", "WIPER": "CH2_MASTER_WIPER", "CCW": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "C5", "legibility": "clear", "status": "transcribed", "notes": "Labeled CH2 MASTER" },
+      "uncertainties": ["Exact alpha-pot taper law is unmeasured."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL1",
+      "kind": "relay",
+      "value": "RELAY_DPDT",
+      "nets": {
+        "coil_pos": "PLUS_12V",
+        "coil_neg": "WH1A",
+        "2L": "CH1_MASTER_WIPER",
+        "3L": "NC_PRE1_RL1_3L",
+        "4L": "CH2_MASTER_WIPER",
+        "2R": "NC_PRE1_RL1_2R",
+        "3R": "PRE1_MASTER_OUT",
+        "4R": "NC_PRE1_RL1_4R"
+      },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "C6", "legibility": "clear", "status": "schematic_anomaly" },
+      "uncertainties": [
+        "Left pole (VR7/VR6) and right pole (3R = PRE1_MASTER_OUT) have no drawn cross-pole bridge; see anomaly_resolutions.PRE1_RL1_master_bridge.",
+        "Coil negative is labelled WH1A (isolated from WH1B on TWEAKER40-PRE)."
+      ]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "D3",
+      "kind": "diode",
+      "value": "1N4007",
+      "nets": { "K": "PLUS_12V", "A": "WH1A" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "C6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "C19",
+      "kind": "capacitor",
+      "value": "1u/50V",
+      "nets": { "+": "PLUS_12V", "-": "WH1A" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "C6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R3",
+      "kind": "resistor",
+      "value": "1M",
+      "nets": { "1": "PRE1_MASTER_OUT", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "CN2",
+      "kind": "connector",
+      "value": "HEADER_2_TO_PRE2_CN4",
+      "nets": { "1": "PRE1_MASTER_OUT", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B8", "legibility": "clear", "status": "transcribed", "notes": "Labeled TO PRE2 CN4" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW8",
+      "kind": "switch",
+      "value": "SPDT_CH1_VINT_MOD",
+      "nets": { "1": "SW8_D1_A", "2": "CN3_2_CH1_VINT_MOD", "3": "CN3_4_VINT_MOD_RET" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "C7", "legibility": "clear", "status": "transcribed", "notes": "Labeled CH1 VINT/MOD, SHOWN MODERN" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW7",
+      "kind": "switch",
+      "value": "SPDT_CH2_VINT_MOD",
+      "nets": { "1": "SW7_D2_A", "2": "CN3_3_CH2_VINT_MOD", "3": "CN3_4_VINT_MOD_RET" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "C7", "legibility": "clear", "status": "transcribed", "notes": "Labeled CH2 VINT/MOD" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "D1",
+      "kind": "diode",
+      "value": "1N4148",
+      "nets": { "A": "SW8_D1_A", "K": "VINT_MOD_DIODE_SUM" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "C7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "D2",
+      "kind": "diode",
+      "value": "1N4148",
+      "nets": { "A": "SW7_D2_A", "K": "VINT_MOD_DIODE_SUM" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "C7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R7",
+      "kind": "resistor",
+      "value": "100K",
+      "nets": { "1": "VINT_MOD_DIODE_SUM", "2": "CN3_4_VINT_MOD_RET" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "C7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "R5",
+      "kind": "resistor",
+      "value": "10K",
+      "nets": { "1": "VINT_MOD_DIODE_SUM", "2": "Q1_BASE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "C7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "Q1",
+      "kind": "bjt",
+      "value": "MPSA27",
+      "nets": { "C": "CN3_1_POWER_RL2_DRIVE", "B": "Q1_BASE", "E": "CN3_4_VINT_MOD_RET" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "C7", "legibility": "clear", "status": "transcribed", "notes": "NPN Darlington driving POWER PCB RL2 via CN3.1" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "CN3",
+      "kind": "connector",
+      "value": "HEADER_4_TO_POWER_CN8",
+      "nets": {
+        "1": "CN3_1_POWER_RL2_DRIVE",
+        "2": "CN3_2_CH1_VINT_MOD",
+        "3": "CN3_3_CH2_VINT_MOD",
+        "4": "CN3_4_VINT_MOD_RET"
+      },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "C8", "legibility": "clear", "status": "transcribed", "notes": "Labeled TO POWER CN8" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "CN2",
+      "kind": "connector",
+      "value": "HEADER_4_FROM_PRE1_CN5",
+      "nets": { "1": "RL4_2R_GREEN", "2": "RL4_4R_RED", "3": "RL2_COIL_NEG", "4": "PLUS_12V" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A1", "legibility": "clear", "status": "transcribed", "notes": "Labeled FROM PRE1 CN5" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R2",
+      "kind": "resistor",
+      "value": "1K5 1/2W",
+      "nets": { "1": "RL4_2R_GREEN", "2": "PRE2_CN6_1" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "CN6",
+      "kind": "connector",
+      "value": "LED_GREEN_2PIN",
+      "nets": { "1": "PRE2_CN6_1", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A2", "legibility": "clear", "status": "transcribed", "notes": "Labeled GREEN LED" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R6",
+      "kind": "resistor",
+      "value": "2K2 1/2W",
+      "nets": { "1": "RL4_4R_RED", "2": "PRE2_CN7_1" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "CN7",
+      "kind": "connector",
+      "value": "LED_RED_2PIN",
+      "nets": { "1": "PRE2_CN7_1", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A2", "legibility": "clear", "status": "transcribed", "notes": "Labeled RED LED" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "CN1",
+      "kind": "connector",
+      "value": "HEADER_3_TO_POWER_CN7",
+      "nets": { "1": "RHY_ON", "2": "LEAD_ON", "3": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A1", "legibility": "clear", "status": "transcribed", "notes": "Labeled TO POWER CN7" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "SW1",
+      "kind": "switch",
+      "value": "SPDT_RHYTHM_CLEAN_HOT",
+      "nets": { "1": "RHY_ON", "2": "PRE2_SW1_D2_A", "3": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A2", "legibility": "clear", "status": "transcribed", "notes": "Labeled RHYTHM CLEAN/HOT, SHOWN HOT" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "SW3",
+      "kind": "switch",
+      "value": "SPDT_LEAD_CLEAN_HOT",
+      "nets": { "1": "LEAD_ON", "2": "PRE2_SW3_D3_A", "3": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A2", "legibility": "clear", "status": "transcribed", "notes": "Labeled LEAD CLEAN/HOT" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "D2",
+      "kind": "diode",
+      "value": "1N4148",
+      "nets": { "A": "PRE2_SW1_D2_A", "K": "PRE2_CH_HOT_BUS" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "D3",
+      "kind": "diode",
+      "value": "1N4148",
+      "nets": { "A": "PRE2_SW3_D3_A", "K": "PRE2_CH_HOT_BUS" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R3",
+      "kind": "resistor",
+      "value": "100K",
+      "nets": { "1": "PRE2_CH_HOT_BUS", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R4",
+      "kind": "resistor",
+      "value": "10K",
+      "nets": { "1": "PRE2_CH_HOT_BUS", "2": "PRE2_Q1_BASE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A1", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "Q1",
+      "kind": "bjt",
+      "value": "MPSA27",
+      "nets": { "C": "PRE2_RL1_COIL_NEG", "B": "PRE2_Q1_BASE", "E": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A1", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["Schematic shows Q1 (CLEAN/HOT switches) driving PRE2 RL1 coil negative rather than CN2.3 (PRE1 RL2); see anomaly_resolutions.PRE2_RL1_coil_drive."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "SW2",
+      "kind": "switch",
+      "value": "SPDT_RHYTHM_MID",
+      "nets": { "1": "RHY_ON", "2": "PRE2_SW2_D1_A", "3": "NC_PRE2_SW2_3" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A2", "legibility": "clear", "status": "transcribed", "notes": "Labeled RHYTHM MID, SHOWN MID CUT" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "SW4",
+      "kind": "switch",
+      "value": "SPDT_LEAD_MID",
+      "nets": { "1": "LEAD_ON", "2": "PRE2_SW4_D4_A", "3": "NC_PRE2_SW4_3" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A2", "legibility": "clear", "status": "transcribed", "notes": "Labeled LEAD MID" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "D1",
+      "kind": "diode",
+      "value": "1N4148",
+      "nets": { "A": "PRE2_SW2_D1_A", "K": "PRE2_CH_MID_BUS" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "D4",
+      "kind": "diode",
+      "value": "1N4148",
+      "nets": { "A": "PRE2_SW4_D4_A", "K": "PRE2_CH_MID_BUS" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R1",
+      "kind": "resistor",
+      "value": "100K",
+      "nets": { "1": "PRE2_CH_MID_BUS", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A3", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R5",
+      "kind": "resistor",
+      "value": "10K",
+      "nets": { "1": "PRE2_CH_MID_BUS", "2": "PRE2_Q2_BASE" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "Q2",
+      "kind": "bjt",
+      "value": "MPSA27",
+      "nets": { "C": "RL2_COIL_NEG", "B": "PRE2_Q2_BASE", "E": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A2", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["Schematic shows Q2 (MID switches) driving CN2.3 -> PRE1 RL2 coil negative rather than PRE2 RL1; see anomaly_resolutions.PRE2_RL1_coil_drive."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "CN4",
+      "kind": "connector",
+      "value": "HEADER_2_FROM_PRE1_CN2",
+      "nets": { "1": "PRE1_MASTER_OUT", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A3", "legibility": "clear", "status": "transcribed", "notes": "Labeled FROM PRE1 CN2; 600 DPI confirms pin 1 -> RL1 2L/4R and pin 2 -> AGND" },
+      "uncertainties": ["Wave 1 INVENTORY.md flagged CN4 as disconnected; corrected via 600 DPI verification under anomaly_resolutions.PRE2_CN4_wiring."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "C11",
+      "kind": "capacitor",
+      "value": "1u/50V",
+      "nets": { "+": "PLUS_12V", "-": "PRE2_RL1_COIL_NEG" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "D5",
+      "kind": "diode",
+      "value": "1N4007",
+      "nets": { "K": "PLUS_12V", "A": "PRE2_RL1_COIL_NEG" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "RL1",
+      "kind": "relay",
+      "value": "RELAY_DPDT",
+      "nets": {
+        "coil_pos": "PLUS_12V",
+        "coil_neg": "PRE2_RL1_COIL_NEG",
+        "2L": "PRE1_MASTER_OUT",
+        "3L": "PRE2_OUT",
+        "4L": "PRE2_EQ_OUT",
+        "2R": "PRE2_CN3_2_AGND",
+        "3R": "PRE2_EQ_IN",
+        "4R": "PRE1_MASTER_OUT"
+      },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": ["Coil negative driven by Q1 on schematic (crossed with Q2 -> CN2.3); see anomaly_resolutions.PRE2_RL1_coil_drive."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R18",
+      "kind": "resistor",
+      "value": "10K",
+      "nets": { "1": "PRE2_EQ_IN", "2": "PRE2_R18_C9" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "C9",
+      "kind": "capacitor",
+      "value": "10u/50V",
+      "nets": { "-": "PRE2_R18_C9", "+": "PRE2_IC1A_BIAS" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R21",
+      "kind": "resistor",
+      "value": "470K",
+      "nets": { "1": "PRE2_IC1A_BIAS", "2": "VREF_18V" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "C12",
+      "kind": "capacitor",
+      "value": "10u/50V",
+      "nets": { "+": "VREF_18V", "-": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R20",
+      "kind": "resistor",
+      "value": "10K",
+      "nets": { "1": "PRE2_IC1A_BIAS", "2": "PRE2_IC1A_INP" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "IC1",
+      "sub_unit": "IC1A (unity-gain follower: pins 1,2,3,4)",
+      "aliases": ["IC1A"],
+      "kind": "opamp",
+      "value": "NE5532N",
+      "nets": {
+        "1": "PRE2_IC1A_OUT",
+        "2": "PRE2_IC1A_OUT",
+        "3": "PRE2_IC1A_INP",
+        "4": "AGND"
+      },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R19",
+      "kind": "resistor",
+      "value": "100R",
+      "nets": { "1": "PRE2_IC1A_OUT", "2": "PRE2_R19_C8" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A4", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "C8",
+      "kind": "capacitor",
+      "value": "10u/50V",
+      "nets": { "+": "PRE2_R19_C8", "-": "PRE2_NOTCH_IN" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R17",
+      "kind": "resistor",
+      "value": "220K",
+      "nets": { "1": "PRE2_NOTCH_IN", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R12",
+      "kind": "resistor",
+      "value": "220K",
+      "nets": { "1": "PRE2_NOTCH_IN", "2": "PRE2_NOTCH_MID" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R10",
+      "kind": "resistor",
+      "value": "220K",
+      "nets": { "1": "PRE2_NOTCH_MID", "2": "PRE2_NOTCH_OUT" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "C6",
+      "kind": "capacitor",
+      "value": "250p",
+      "nets": { "1": "PRE2_NOTCH_IN", "2": "PRE2_NOTCH_OUT" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "C5",
+      "kind": "capacitor",
+      "value": "0.0047u",
+      "nets": { "1": "PRE2_NOTCH_MID", "2": "PRE2_C5_R15" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R15",
+      "kind": "resistor",
+      "value": "100K",
+      "nets": { "1": "PRE2_C5_R15", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R9",
+      "kind": "resistor",
+      "value": "1M",
+      "nets": { "1": "PRE2_NOTCH_OUT", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "C4",
+      "kind": "capacitor",
+      "value": "10u/50V",
+      "nets": { "-": "PRE2_NOTCH_OUT", "+": "PRE2_IC1B_BIAS" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A5", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R16",
+      "kind": "resistor",
+      "value": "470K",
+      "nets": { "1": "PRE2_IC1B_BIAS", "2": "VREF_18V" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R13",
+      "kind": "resistor",
+      "value": "10K",
+      "nets": { "1": "PRE2_IC1B_BIAS", "2": "PRE2_IC1B_INP" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "IC1",
+      "sub_unit": "IC1B (non-inverting makeup gain: pins 5,6,7,8)",
+      "aliases": ["IC1B"],
+      "kind": "opamp",
+      "value": "NE5532N",
+      "nets": {
+        "5": "PRE2_IC1B_INP",
+        "6": "PRE2_IC1B_INN",
+        "7": "PRE2_IC1B_OUT",
+        "8": "VCC_36V"
+      },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R11",
+      "kind": "resistor",
+      "value": "47K",
+      "nets": { "1": "PRE2_IC1B_INN", "2": "PRE2_IC1B_OUT" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "C3",
+      "kind": "capacitor",
+      "value": "22p",
+      "nets": { "1": "PRE2_IC1B_INN", "2": "PRE2_IC1B_OUT" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R7",
+      "kind": "resistor",
+      "value": "10K",
+      "nets": { "1": "PRE2_IC1B_INN", "2": "PRE2_R7_C1" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "C1",
+      "kind": "capacitor",
+      "value": "10u/50V",
+      "nets": { "+": "PRE2_R7_C1", "-": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "C10",
+      "kind": "capacitor",
+      "value": "0.1/100V",
+      "nets": { "1": "VCC_36V", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R8",
+      "kind": "resistor",
+      "value": "4K7",
+      "nets": { "1": "PRE2_IC1B_OUT", "2": "PRE2_R8_C2" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A6", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "C2",
+      "kind": "capacitor",
+      "value": "10u/50V",
+      "nets": { "+": "PRE2_R8_C2", "-": "PRE2_EQ_OUT" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "C7",
+      "kind": "capacitor",
+      "value": "0.027u",
+      "nets": { "1": "PRE2_EQ_OUT", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "R14",
+      "kind": "resistor",
+      "value": "10K",
+      "nets": { "1": "PRE2_EQ_OUT", "2": "AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A7", "legibility": "clear", "status": "transcribed" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "CN5",
+      "kind": "connector",
+      "value": "HEADER_2_FROM_POWER_CN1",
+      "nets": { "1": "VCC_36V", "2": "VREF_18V" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "A7", "legibility": "clear", "status": "transcribed", "notes": "Labeled FROM POWER CN1 (36VDC / 18VDC)" },
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "CN3",
+      "kind": "connector",
+      "value": "HEADER_2_TO_POWER_CN5",
+      "nets": { "1": "PRE2_OUT", "2": "PRE2_CN3_2_AGND" },
+      "provenance": { "source_id": "TWEAKER40-PRE", "grid": "B7", "legibility": "clear", "status": "transcribed", "notes": "Labeled TO POWER CN5" },
+      "uncertainties": []
+    }
+  ],
+  "switch_truth_tables": [
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW1",
+      "control_name": "CHANNEL SELECT",
+      "actuator_type": "manual_switch",
+      "states": [
+        {
+          "state_name": "CH1",
+          "condition": "button_out (SHOWN OUT=CH1)",
+          "closed_pin_pairs": [["1A", "2A"], ["1B", "2B"]],
+          "electrical_effect": "Connects CN1.3 (SW1_COM_2) to NC_SW1_1A/1B, leaving CN1.2 open (CH1 selected unless footswitch shorts JACK CN2)."
+        },
+        {
+          "state_name": "CH2",
+          "condition": "button_in",
+          "closed_pin_pairs": [["2A", "3A"], ["2B", "3B"]],
+          "electrical_effect": "Shorts CN1.3 (SW1_COM_2) to CN1.2 (SW1_NO_3), pulling WH1B via JACK PCB CN2 to energize channel relays (CH2)."
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW2",
+      "control_name": "CH2 BRIGHT/NORMAL",
+      "actuator_type": "manual_switch",
+      "states": [
+        {
+          "state_name": "NORMAL",
+          "condition": "switch_left (schematic drawn state)",
+          "closed_pin_pairs": [["1", "2"]],
+          "electrical_effect": "Connects pin 2 to NC_SW2_1; C6 (150p) remains isolated through R8 (10M)."
+        },
+        {
+          "state_name": "BRIGHT",
+          "condition": "switch_right",
+          "closed_pin_pairs": [["2", "3"]],
+          "electrical_effect": "Shorts R8 (10M), placing C6 (150p) across VR1 CW-to-WIPER for treble boost."
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW3",
+      "control_name": "CH2 TIGHT/DEEP",
+      "actuator_type": "manual_switch",
+      "states": [
+        {
+          "state_name": "DEEP",
+          "condition": "switch_left (schematic drawn state)",
+          "closed_pin_pairs": [["1", "2"]],
+          "electrical_effect": "Shorts across C8 (470p), leaving C16 (0.001u) as series coupling cap."
+        },
+        {
+          "state_name": "TIGHT",
+          "condition": "switch_right",
+          "closed_pin_pairs": [["2", "3"]],
+          "electrical_effect": "Opens 1-2 shunt so C8 (470p) is in series with C16 (0.001u) (~320pF combined)."
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW4",
+      "control_name": "CH1 BRIGHT/NORMAL",
+      "actuator_type": "manual_switch",
+      "states": [
+        {
+          "state_name": "NORMAL",
+          "condition": "switch_left (schematic drawn state)",
+          "closed_pin_pairs": [["1", "2"]],
+          "electrical_effect": "Connects pin 2 to NC_SW4_1; C12 (150p) remains isolated through R11 (10M)."
+        },
+        {
+          "state_name": "BRIGHT",
+          "condition": "switch_right",
+          "closed_pin_pairs": [["2", "3"]],
+          "electrical_effect": "Shorts R11 (10M), placing C12 (150p) across VR2 CW-to-WIPER for treble boost."
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW5",
+      "control_name": "CH1 TIGHT/DEEP",
+      "actuator_type": "manual_switch",
+      "states": [
+        {
+          "state_name": "DEEP",
+          "condition": "switch_left (schematic drawn state)",
+          "closed_pin_pairs": [["1", "2"]],
+          "electrical_effect": "Shorts across C9 (470p), leaving C2 (0.001u) as series coupling cap."
+        },
+        {
+          "state_name": "TIGHT",
+          "condition": "switch_right",
+          "closed_pin_pairs": [["2", "3"]],
+          "electrical_effect": "Opens 1-2 shunt so C9 (470p) is in series with C2 (0.001u) (~320pF combined)."
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW6",
+      "control_name": "USA/AC/BRIT EQ VOICING",
+      "actuator_type": "manual_switch",
+      "states": [
+        {
+          "state_name": "BRIT",
+          "condition": "switch_top (schematic drawn state)",
+          "closed_pin_pairs": [["1L", "2L"], ["1R", "2R"]],
+          "electrical_effect": "Bypasses C5 (180p) and R10 (56K), yielding 33K slope (R2) and 470p treble cap (C10)."
+        },
+        {
+          "state_name": "AC",
+          "condition": "switch_center",
+          "closed_pin_pairs": [],
+          "electrical_effect": "All contacts open: C10 (470p) + C5 (180p) in series (~130pF, C11 via R9=10M), 89K slope (R10+R2)."
+        },
+        {
+          "state_name": "USA",
+          "condition": "switch_bottom",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]],
+          "electrical_effect": "Shorts TS_C11_TOP (3L) to TS_TREBLE_OUT (2L), placing C11||C5 (740p) in series with C10 (470p) (~287pF), 89K slope (3R=NC)."
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW7",
+      "control_name": "CH2 VINT/MOD",
+      "actuator_type": "manual_switch",
+      "states": [
+        {
+          "state_name": "MODERN",
+          "condition": "switch_up (SHOWN MODERN)",
+          "closed_pin_pairs": [["1", "2"]],
+          "electrical_effect": "Connects CN3.3 (LON) to D2 anode, driving Q1 ON when CH2 is active to energize POWER RL2."
+        },
+        {
+          "state_name": "VINTAGE",
+          "condition": "switch_down",
+          "closed_pin_pairs": [["2", "3"]],
+          "electrical_effect": "Disconnects D2 anode (R7=100K holds Q1 off in CH2) and ties CN3.3 to CN3.4 return."
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "SW8",
+      "control_name": "CH1 VINT/MOD",
+      "actuator_type": "manual_switch",
+      "states": [
+        {
+          "state_name": "MODERN",
+          "condition": "switch_up (SHOWN MODERN)",
+          "closed_pin_pairs": [["1", "2"]],
+          "electrical_effect": "Connects CN3.2 (RON) to D1 anode, driving Q1 ON when CH1 is active to energize POWER RL2."
+        },
+        {
+          "state_name": "VINTAGE",
+          "condition": "switch_down",
+          "closed_pin_pairs": [["2", "3"]],
+          "electrical_effect": "Disconnects D1 anode (R7=100K holds Q1 off in CH1) and ties CN3.2 to CN3.4 return."
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL1",
+      "control_name": "CHANNEL MASTER SELECT",
+      "actuator_type": "relay_coil",
+      "states": [
+        {
+          "state_name": "STATE_NC",
+          "condition": "coil_deenergized (Row 3 <-> Row 2)",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]],
+          "electrical_effect": "Selects VR7 (CH1 MASTER) on 2L (requires functional 3L-3R bridge per anomaly_resolutions.PRE1_RL1_master_bridge)."
+        },
+        {
+          "state_name": "STATE_NO",
+          "condition": "coil_energized (Row 3 <-> Row 4)",
+          "closed_pin_pairs": [["3L", "4L"], ["3R", "4R"]],
+          "electrical_effect": "Selects VR6 (CH2 MASTER) on 4L (requires functional 3L-3R bridge per anomaly_resolutions.PRE1_RL1_master_bridge)."
+        }
+      ],
+      "uncertainties": ["3L-3R bridge missing on schematic; coil_neg labelled WH1A instead of WH1B."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL2",
+      "control_name": "V1B CLEAN/HOT",
+      "actuator_type": "relay_coil",
+      "states": [
+        {
+          "state_name": "CLEAN",
+          "condition": "coil_deenergized (Row 3 <-> Row 2)",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]],
+          "electrical_effect": "Selects R27 (220K) on 2R (requires functional 3L-3R AGND bridge per anomaly_resolutions.RL2_v1b_clean_hot)."
+        },
+        {
+          "state_name": "HOT",
+          "condition": "coil_energized (Row 3 <-> Row 4)",
+          "closed_pin_pairs": [["3L", "4L"], ["3R", "4R"]],
+          "electrical_effect": "Selects R20 (4M7) on 4R (requires functional 3L-3R AGND bridge per anomaly_resolutions.RL2_v1b_clean_hot)."
+        }
+      ],
+      "uncertainties": ["3L-3R AGND bridge missing on schematic; coil driven by PRE2 Q2 via CN5.3/CN2.3."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL3",
+      "control_name": "V1A CLEAN/HOT",
+      "actuator_type": "relay_coil",
+      "states": [
+        {
+          "state_name": "HOT",
+          "condition": "coil_deenergized (Row 3 <-> Row 2)",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]],
+          "electrical_effect": "Leaves R24 (150K) open via NC_RL3_2L and grounds V1A_CATHODE_BYPASS via 3R-2R (C30=0.68u bypass active)."
+        },
+        {
+          "state_name": "CLEAN",
+          "condition": "coil_energized (Row 3 <-> Row 4)",
+          "closed_pin_pairs": [["3L", "4L"], ["3R", "4R"]],
+          "electrical_effect": "Grounds R24 (150K) via 3L-4L-4R-3R to attenuate V1A grid drive, while opening C30 cathode bypass."
+        }
+      ],
+      "uncertainties": ["Relay coil negative (NC_RL3_COIL_NEG) is not connected to a driver on TWEAKER40-PRE."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL4",
+      "control_name": "CHANNEL GAIN & LED SELECT",
+      "actuator_type": "relay_coil",
+      "states": [
+        {
+          "state_name": "STATE_NC",
+          "condition": "coil_deenergized (Row 3 <-> Row 2)",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]],
+          "electrical_effect": "As drawn: VR1 (CH2 GAIN) to R25 while lighting CN9 GREEN LED (CH1 indicator)."
+        },
+        {
+          "state_name": "STATE_NO",
+          "condition": "coil_energized (Row 3 <-> Row 4)",
+          "closed_pin_pairs": [["3L", "4L"], ["3R", "4R"]],
+          "electrical_effect": "As drawn: VR2 (CH1 GAIN) to R25 while lighting CN10 RED LED (CH2 indicator)."
+        }
+      ],
+      "uncertainties": ["Left-pole CH1/CH2 assignment inverted relative to right-pole LEDs."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE1 PCB",
+      "refdes": "RL5",
+      "control_name": "CHANNEL INPUT SELECT",
+      "actuator_type": "relay_coil",
+      "states": [
+        {
+          "state_name": "STATE_NC",
+          "condition": "coil_deenergized (Row 3 <-> Row 2)",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]],
+          "electrical_effect": "As drawn: shorts IN_BUF_OUT to AGND on left pole and R17 to CH1_IN on right pole (bridged functionally in anomaly_resolutions)."
+        },
+        {
+          "state_name": "STATE_NO",
+          "condition": "coil_energized (Row 3 <-> Row 4)",
+          "closed_pin_pairs": [["3L", "4L"], ["3R", "4R"]],
+          "electrical_effect": "As drawn: AGND to NC_RL5_4L on left pole and R17 to CH2_IN on right pole."
+        }
+      ],
+      "uncertainties": ["No cross-pole jumper drawn on TWEAKER40-PRE."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "SW1",
+      "control_name": "RHYTHM CLEAN/HOT",
+      "actuator_type": "manual_switch",
+      "states": [
+        {
+          "state_name": "HOT",
+          "condition": "switch_up (SHOWN HOT)",
+          "closed_pin_pairs": [["1", "2"]],
+          "electrical_effect": "Routes RHY_ON via D2 and R4 (10K) to Q1 base."
+        },
+        {
+          "state_name": "CLEAN",
+          "condition": "switch_down",
+          "closed_pin_pairs": [["2", "3"]],
+          "electrical_effect": "Grounds D2 anode to AGND, holding Q1 off during Rhythm channel."
+        }
+      ],
+      "uncertainties": ["Q1 drives PRE2 RL1 on schematic (crossed with Q2 -> CN2.3)."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "SW2",
+      "control_name": "RHYTHM MID",
+      "actuator_type": "manual_switch",
+      "states": [
+        {
+          "state_name": "MID_CUT",
+          "condition": "switch_up (SHOWN MID CUT)",
+          "closed_pin_pairs": [["1", "2"]],
+          "electrical_effect": "Routes RHY_ON via D1 and R5 (10K) to Q2 base."
+        },
+        {
+          "state_name": "NORMAL",
+          "condition": "switch_down",
+          "closed_pin_pairs": [["2", "3"]],
+          "electrical_effect": "Connects D1 anode to NC_PRE2_SW2_3; R1 (100K) pulls Q2 base low during Rhythm channel."
+        }
+      ],
+      "uncertainties": ["Q2 drives CN2.3 -> PRE1 RL2 on schematic (crossed with Q1 -> PRE2 RL1)."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "SW3",
+      "control_name": "LEAD CLEAN/HOT",
+      "actuator_type": "manual_switch",
+      "states": [
+        {
+          "state_name": "HOT",
+          "condition": "switch_up",
+          "closed_pin_pairs": [["1", "2"]],
+          "electrical_effect": "Routes LEAD_ON via D3 and R4 (10K) to Q1 base."
+        },
+        {
+          "state_name": "CLEAN",
+          "condition": "switch_down",
+          "closed_pin_pairs": [["2", "3"]],
+          "electrical_effect": "Grounds D3 anode to AGND, holding Q1 off during Lead channel."
+        }
+      ],
+      "uncertainties": ["Q1 drives PRE2 RL1 on schematic (crossed with Q2 -> CN2.3)."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "SW4",
+      "control_name": "LEAD MID",
+      "actuator_type": "manual_switch",
+      "states": [
+        {
+          "state_name": "MID_CUT",
+          "condition": "switch_up",
+          "closed_pin_pairs": [["1", "2"]],
+          "electrical_effect": "Routes LEAD_ON via D4 and R5 (10K) to Q2 base."
+        },
+        {
+          "state_name": "NORMAL",
+          "condition": "switch_down",
+          "closed_pin_pairs": [["2", "3"]],
+          "electrical_effect": "Connects D4 anode to NC_PRE2_SW4_3; R1 (100K) pulls Q2 base low during Lead channel."
+        }
+      ],
+      "uncertainties": ["Q2 drives CN2.3 -> PRE1 RL2 on schematic (crossed with Q1 -> PRE2 RL1)."]
+    },
+    {
+      "sheet": "TWEAKER40-PRE",
+      "board": "PRE2 PCB",
+      "refdes": "RL1",
+      "control_name": "ACTIVE MID-CUT EQ ENGAGE/BYPASS",
+      "actuator_type": "relay_coil",
+      "states": [
+        {
+          "state_name": "BYPASS",
+          "condition": "coil_deenergized (Row 3 <-> Row 2)",
+          "closed_pin_pairs": [["3L", "2L"], ["3R", "2R"]],
+          "electrical_effect": "Bypasses IC1A/IC1B active EQ (PRE1_MASTER_OUT -> PRE2_OUT) and grounds R18 EQ input via CN3.2 (AGND)."
+        },
+        {
+          "state_name": "MID_CUT_ACTIVE",
+          "condition": "coil_energized (Row 3 <-> Row 4)",
+          "closed_pin_pairs": [["3L", "4L"], ["3R", "4R"]],
+          "electrical_effect": "Inserts active EQ: PRE1_MASTER_OUT -> 4R-3R -> R18/IC1A/Bridged-T/IC1B/C2/C7/R14 -> 4L-3L -> PRE2_OUT."
+        }
+      ],
+      "uncertainties": ["Coil negative wired to Q1.C on schematic (see anomaly_resolutions.PRE2_RL1_coil_drive)."]
+    }
+  ]
+}

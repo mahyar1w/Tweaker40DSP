@@ -1,0 +1,108 @@
+* Tweaker 40 Wave 5 Reference Netlist: FX Loop (LOOP_ACTIVE / INSTRUMENT Mode)
+* Sheet: TWEAKER40-POWER (2/2, 2011.05.20, POWER PCB grids C1-D4)
+* Operating-point parameters: B_PLUS_PI = 415.3855 V, BIAS_18V = 18.0 V, VCC_36V = 36.0 V
+* State: RL1 = LOOP_ACTIVE (R_RL1_R=1T, R_RL1_L=1T), SW1 = INSTRUMENT (R_SW1_LVL=1m), U3 = UNMUTED (R_U3_MUTE=1T)
+* Wave 5 idealizations: V3B cathode/grid return tied to AGND; RL1 2L assigned to FX_SEND_DIV; U2A REF=0 (R1->0); U2B fixed 11x gain (REF=bias18, R9->bias18).
+
+.subckt TRIODE_12AX7_KOREN P G K PARAMS: MU=100.0 EX=1.4 KG1=1060.0 KP=600.0 KVB=300.0 RGI=2000.0 VG0=0.2 GMIN=1e-12
+.func softplus(u) { (u > 40) ? u : ln(1 + exp(max(-60, min(40, u)))) }
+.func uval(vpk, vgk) { KP * (1.0/MU + vgk / sqrt(KVB + vpk*vpk)) }
+.func e1val(vpk, vgk) { (vpk / KP) * softplus(uval(vpk, vgk)) }
+.func e1pos(vpk, vgk) { 0.5 * (e1val(vpk, vgk) + sqrt(e1val(vpk, vgk)*e1val(vpk, vgk) + 1e-14)) }
+.func vgpos(vgk) { 0.5 * ((vgk - VG0) + sqrt((vgk - VG0)*(vgk - VG0) + 1e-12)) }
+Bp P K I = (2.0 / KG1) * pwr(e1pos(V(P,K), V(G,K)), EX) + GMIN * V(P,K)
+Bg G K I = (1.0 / RGI) * pwr(vgpos(V(G,K)), 1.5) + GMIN * V(G,K)
+.ends TRIODE_12AX7_KOREN
+
+.subckt OPAMP_NE5532 INP INN OUT REF
+B_OUT OUT REF I = (V(OUT,REF) - 16.0*tanh((1e5/16.0)*V(INP,INN))) / 50.0 + 1e-12*V(OUT,REF)
+R_IN INP INN 1e12
+.ends OPAMP_NE5532
+
+* Supplies & Decoupling
+V_BPLUS_PI b_plus_pi 0 DC 415.3855
+R28_PWR b_plus_pi v3_bplus 4.7k
+C25_PWR v3_bplus 0 10u
+V_VCC36 vcc36 0 DC 36.0
+C10_PWR vcc36 0 0.1u
+V_BIAS18 bias18 0 DC 18.0
+C6_PWR bias18 0 22u
+
+* Input & U3 H11F1 Opto-Mute (UNMUTED)
+Vin fx_in 0 DC 0 AC 1 SIN(0 1.0 1k)
+R58_PWR fx_in fx_mute_node 10k
+R_U3_MUTE fx_mute_node 0 1T
+C36_PWR fx_mute_node v3a_g 0.01u
+
+* V-3 Send Cathode Follower (V3A: P=6, G=7, K=8)
+XV3A v3_bplus v3a_g v3a_k TRIODE_12AX7_KOREN
+R40_PWR v3a_k v3a_k_tap 560.0
+R66_PWR v3a_k_tap 0 33k
+R60_PWR v3a_g v3a_k_tap 1Meg
+C26_PWR v3a_k fx_send_raw 0.22u
+
+* RL1 (LOOP_ACTIVE) & SW1 (INSTRUMENT) & Send Attenuator
+R29_PWR fx_send_raw rl1_3r 470k
+R_RL1_R rl1_3r fx_sum 1T
+R_RL1_L fx_send_div 0 1T
+R23_PWR fx_send_raw fx_send_div 220k
+R11_PWR fx_send_div 0 470k
+R18_PWR fx_send_div sw1_lvl_node 22k
+R_SW1_LVL sw1_lvl_node 0 1m
+
+* U2A Send Buffer (REF=0)
+C8_PWR fx_send_div u2a_in_r1 0.1u
+R1_PWR u2a_in_r1 0 470k
+R6_PWR u2a_in_r1 u2a_inp 1k
+XU2A u2a_inp u2a_out u2a_out 0 OPAMP_NE5532
+R4_PWR u2a_out u2a_r4_c1 100.0
+C1_PWR u2a_r4_c1 fx_send_jack 22u
+R17_PWR fx_send_jack 0 220k
+
+* J2->J1 Normalizing Patch & U2B Return Buffer (REF=bias18)
+R_LOOP_PATCH fx_send_jack fx_ret_jack 1m
+R19_PWR fx_ret_jack fx_ret_in 10k
+R20_PWR fx_ret_in 0 1Meg
+C15_PWR fx_ret_in u2b_in_r9 0.1u
+R9_PWR u2b_in_r9 bias18 470k
+R13_PWR u2b_in_r9 u2b_inp 1k
+XU2B u2b_inp u2b_inn u2b_out bias18 OPAMP_NE5532
+R10_PWR u2b_inn u2b_r10_c4 4.7k
+C4_PWR u2b_r10_c4 0 22u
+R14_PWR u2b_inn u2b_out 47k
+C14_PWR u2b_inn u2b_out 22p
+R16_PWR u2b_out 0 4.7k
+C18_PWR u2b_out u2b_out_ac 0.1u
+R39_PWR u2b_out_ac 0 1Meg
+R48_PWR u2b_out_ac fx_sum 470k
+
+* V-3 Return Anode-Follower (V3B: P=1, G=2, K=3) -> PI_IN_FROM_FX
+C35_PWR fx_sum v3b_g 0.01u
+R54_PWR v3b_g 0 1Meg
+XV3B v3b_p v3b_g v3b_k TRIODE_12AX7_KOREN
+R57_PWR v3b_k 0 1k
+C45_PWR v3b_k 0 22u
+R36_PWR v3_bplus v3b_p 100k
+C30_PWR v3b_p fx_out_atten 0.047u
+R47_PWR fx_out_atten fx_sum 470k
+C32_PWR fx_out_atten fx_sum 22p
+R51_PWR fx_out_atten pi_in_from_fx 10k
+R_PI_LOAD pi_in_from_fx 0 1Meg
+
+.control
+set noaskquit
+op
+print v(v3_bplus) v(v3a_g) v(v3a_k) v(v3a_k_tap) v(v3b_p) v(v3b_g) v(v3b_k) v(u2a_out) v(u2b_out) v(fx_send_jack) v(pi_in_from_fx)
+ac dec 20 20 20k
+meas ac gain_60hz find vdb(pi_in_from_fx) at=60
+meas ac gain_1khz find vdb(pi_in_from_fx) at=1000
+meas ac gain_5khz find vdb(pi_in_from_fx) at=5000
+meas ac ph_1khz find vp(pi_in_from_fx) at=1000
+meas ac send_1khz find vdb(fx_send_jack) at=1000
+tran 20u 10m
+meas tran vout_max max v(pi_in_from_fx) from=5m to=10m
+meas tran vout_min min v(pi_in_from_fx) from=5m to=10m
+meas tran vsend_max max v(fx_send_jack) from=5m to=10m
+quit
+.endc
+.end
